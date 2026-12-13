@@ -1498,6 +1498,8 @@ function setupPWA() {
     display: 'standalone', background_color: '#0b0f16', theme_color: '#0b0f16',
     icons: [192, 512].map(n => ({ src: png(n), sizes: `${n}x${n}`, type: 'image/png', purpose: 'any' })) };
   link('manifest', 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifest)));
+  // Uso sin conexión: sw.js debe estar junto a este archivo. Sin él, la app funciona igual pero necesita red.
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(e => console.warn('Sin modo sin conexión:', e.message));
 }
 
 state = Store.load();
