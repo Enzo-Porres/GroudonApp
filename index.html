@@ -94,6 +94,7 @@ svg.i { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor;
 .btn:active { transform: translateY(1px); }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .btn.primary:hover { background: #9be0ff; }
+.btn.on { background: var(--accent-soft); border-color: var(--accent); }
 .btn.danger { color: var(--danger); border-color: #7a3a47; background: transparent; }
 .btn.danger:hover { background: var(--danger-soft); }
 .btn.quiet { border-color: transparent; background: transparent; color: var(--text-2); }
@@ -220,6 +221,37 @@ main { min-width: 0; display: grid; gap: 24px; }
 .gain { font-size: .875rem; font-weight: 600; text-align: right; line-height: 1.3; }
 .gain small { display: block; font-weight: 400; font-size: .8125rem; color: var(--gold); }
 .locked .mission-main { opacity: .6; }
+.mission .meta .rep { color: var(--accent); }
+
+/* Registro rápido: un toque suma, el contador quita el último */
+.quick { display: flex; gap: 8px; overflow-x: auto; padding: 3px 3px 10px; margin: -3px; scrollbar-width: thin; }
+.quick li { flex: none; display: flex; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius); }
+.quick li > button:first-child { display: grid; gap: 2px; min-height: 56px; padding: 8px 14px; text-align: left; align-content: center; border-radius: var(--radius); }
+.quick li > button:hover { background: var(--surface-3); }
+.quick b { display: flex; align-items: center; font-weight: 600; font-size: .9375rem; white-space: nowrap; }
+.quick .undo { display: grid; place-content: center; min-width: 48px; padding: 0 8px; border-left: 1px solid var(--line-strong); color: var(--accent); font-weight: 700; text-align: center; line-height: 1.2; }
+.quick .undo small { display: block; font-weight: 400; font-size: .75rem; color: var(--text-2); }
+.wrap .quick { flex-wrap: wrap; overflow: visible; padding: 0; margin: 0; }
+@media (min-width: 901px) { .quick { flex-wrap: wrap; overflow: visible; padding: 0; margin: 0; } }
+
+/* Modo Ascendente */
+.ascend { background: var(--surface); border: 1px solid var(--accent); border-radius: var(--radius); padding: 16px; display: grid; gap: 14px; }
+.picks { display: grid; }
+.picks li { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+.picks li > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.picks .meta { display: flex; flex-wrap: wrap; gap: 0 12px; }
+.picks .meta span { display: inline-flex; align-items: center; }
+.picks .gain { white-space: nowrap; }
+.picks .icon-btn { color: var(--accent); border: 1px solid var(--line-strong); }
+.mode-link { justify-self: start; min-height: 32px; font-size: .875rem; color: var(--text-2); text-align: left; }
+.mode-link u { color: var(--accent); text-underline-offset: 3px; }
+
+/* Opciones con explicación */
+.options { display: grid; gap: 8px; margin-top: 6px; }
+.options label { display: grid; grid-template-columns: 20px 1fr; gap: 0 12px; align-items: center; padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: var(--radius); cursor: pointer; }
+.options label:has(input:checked) { background: var(--accent-soft); border-color: var(--accent); }
+.options input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+.options small { grid-column: 2; font-size: .875rem; color: var(--text-2); }
 
 /* Sello de rango: un solo tono, más lleno cuanto mayor el rango */
 .rank { width: 34px; height: 34px; display: grid; place-items: center; font-family: var(--display); font-weight: 700; font-size: 1.05rem; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
@@ -311,7 +343,7 @@ dialog[open] { animation: rise .2s ease-out; }
 #toasts { position: fixed; z-index: 50; left: 50%; bottom: 24px; transform: translateX(-50%); width: min(460px, calc(100vw - 24px)); display: grid; gap: 8px; pointer-events: none; border: 0; padding: 0; margin: 0; background: none; inset-block-start: auto; inset-inline-end: auto; overflow: visible; }
 .toast { pointer-events: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; background: var(--text); color: #111826; border-radius: var(--radius); font-weight: 600; animation: rise .2s; }
 .toast button { min-height: 32px; text-decoration: underline; text-underline-offset: 3px; font-weight: 700; flex: none; }
-.float { position: fixed; z-index: 60; pointer-events: none; font-family: var(--display); font-size: 1.5rem; font-weight: 700; color: var(--accent); text-shadow: 0 1px 4px var(--bg); transform: translate(-50%, -50%); animation: float-up .95s ease-out forwards; }
+.float { white-space: nowrap; position: fixed; z-index: 60; pointer-events: none; font-family: var(--display); font-size: 1.5rem; font-weight: 700; color: var(--accent); text-shadow: 0 1px 4px var(--bg); transform: translate(-50%, -50%); animation: float-up .95s ease-out forwards; }
 #tip { position: fixed; z-index: 70; pointer-events: none; max-width: 260px; padding: 8px 10px; background: #f2f6fc; color: #111826; border-radius: 4px; font-size: .875rem; line-height: 1.35; white-space: pre-line; }
 
 @keyframes bump { 0% { transform: scale(.7); } 55% { transform: scale(1.14); } 100% { transform: none; } }
@@ -366,6 +398,7 @@ dialog[open] { animation: rise .2s ease-out; }
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M5 9.500a7.500 7.500 0 0 1 13-2l1.500 1.500M19.500 4v5h-5M19 14.500a7.500 7.500 0 0 1-13 2L4.500 15M4.500 20v-5h5"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-skull" viewBox="0 0 24 24"><path d="M8 17v3h8v-3c2.500-1 4-3.200 4-6a8 8 0 0 0-16 0c0 2.800 1.500 5 4 6z"/><path d="M9 11.500v.5M15 11.500v.5M12 17v3"/></symbol>
 </svg>
@@ -463,7 +496,83 @@ const CONFIG = {
   },
   TRAINING_TYPES: ['Fuerza', 'Cardio', 'Movilidad', 'Deporte'],
   HEAT_WEEKS: 26,
+
+  /* Repetición en el mismo día (registro rápido y misiones repetibles): fracción de XP y oro en la 1.ª, 2.ª, 3.ª vez. La última se aplica a las siguientes. */
+  REPEAT_MODES: {
+    decay:    { name: 'Decreciente',             hint: '100 %, luego 50 % y desde la 3.ª vez 25 %',                xp: [1, .5, .25], gold: [1, .5, .25] },
+    practice: { name: 'Decreciente y práctica',  hint: '100 %, luego 50 % y desde la 3.ª vez 25 % de XP, sin oro', xp: [1, .5, .25], gold: [1, .5, 0] },
+    free:     { name: 'Libre',                   hint: 'Siempre al 100 %',                                         xp: [1],          gold: [1] },
+  },
+
+  /* Dificultad: cada modo mantiene su propia plantilla, creada a partir de estas misiones del catálogo. */
+  MODES: {
+    soft:    { name: 'Suave',      routine: 'Rutina suave',      hint: 'Solo lo esencial',           pack: ['bed', 'breakfast', 'water', 'walk', 'read'] },
+    medium:  { name: 'Medio',      routine: 'Rutina media',      hint: 'Equilibrado',                pack: ['bed', 'breakfast', 'deep', 'lunch', 'train', 'study', 'read', 'water', 'sleep'] },
+    intense: { name: 'Intenso',    routine: 'Rutina intensa',    hint: 'Mañana, tarde y noche llenas',
+      pack: ['bed', 'plan', 'breakfast', 'supps', 'deep', 'lunch', 'snack', 'inbox', 'train', 'study', 'dinner', 'mobility', 'read', 'water', 'prep', 'sleep'] },
+    custom:  { name: 'Mis plantillas', hint: 'Cada día de la semana usa la plantilla que le asignes' },
+    ascend:  { name: 'Ascendente', routine: 'Rutina ascendente', hint: 'Empieza con poco y te propone hábitos nuevos cada pocos días', pack: ['bed', 'water', 'read'] },
+  },
+  ASCEND: { every: 4, amount: 2, maxEvery: 30, maxAmount: 5 },
 };
+
+/** Catálogo de misiones listas para añadir. Sin atributo propio, usan el de su categoría. */
+const CATALOG = [
+  // id, título, rango, categoría, horario, atributo
+  ['warmup',    'Activación al despertar (5 min)',    'E', 'training', 'morning'],
+  ['pushups',   'Flexiones y sentadillas (10 min)',   'E', 'training', 'morning'],
+  ['stairs',    'Subir siempre por las escaleras',    'E', 'training', 'afternoon'],
+  ['walk',      'Caminar 30 minutos',                 'C', 'training', 'afternoon'],
+  ['cardio',    'Cardio (20 min)',                    'C', 'training', 'afternoon'],
+  ['train',     'Entrenar (fuerza o deporte)',        'A', 'training', 'afternoon'],
+  ['core',      'Abdomen y core (10 min)',            'E', 'training', 'afternoon'],
+  ['steps',     'Llegar a 8.000 pasos',               'C', 'training', 'night'],
+  ['mobility',  'Movilidad (10 min)',                 'E', 'training', 'night'],
+
+  ['breakfast', 'Desayuno con proteína',              'C', 'meals',  'morning'],
+  ['supps',     'Suplementos del día',                'E', 'meals',  'morning'],
+  ['sun',       '10 minutos de luz natural',          'E', 'habits', 'morning', 'VIT'],
+  ['lunch',     'Almuerzo planificado',               'C', 'meals',  'afternoon'],
+  ['fruit',     'Comer fruta y verdura',              'E', 'meals',  'afternoon'],
+  ['snack',     'Merienda saludable',                 'C', 'meals',  'afternoon'],
+  ['dinner',    'Cena ligera',                        'C', 'meals',  'night'],
+  ['water',     'Beber 2 litros de agua',             'E', 'meals',  'night'],
+  ['nosugar',   'Día sin azúcar añadido',             'C', 'meals',  'night'],
+  ['sleep',     'En la cama antes de las 23:30',      'E', 'habits', 'night', 'VIT'],
+
+  ['podcast',   'Escuchar un pódcast educativo',      'E', 'study', 'morning'],
+  ['language',  'Practicar un idioma (15 min)',       'E', 'study', 'afternoon'],
+  ['review',    'Repasar apuntes (20 min)',           'E', 'study', 'afternoon'],
+  ['puzzle',    'Resolver un reto o problema',        'C', 'study', 'afternoon'],
+  ['project',   'Avanzar un proyecto personal',       'A', 'study', 'afternoon'],
+  ['study',     'Estudiar o programar (60 min)',      'C', 'study', 'night'],
+  ['read',      'Leer 15 páginas',                    'E', 'study', 'night'],
+  ['journal',   'Escribir en el diario',              'E', 'study', 'night'],
+
+  ['bed',       'Hacer la cama',                      'E', 'habits', 'morning'],
+  ['nophone',   'Primera hora sin redes sociales',    'E', 'habits', 'morning'],
+  ['meditate',  'Meditar 10 minutos',                 'E', 'habits', 'morning'],
+  ['plan',      'Planificar el día',                  'E', 'work',   'morning'],
+  ['deep',      'Trabajo profundo (90 min)',          'A', 'work',   'morning'],
+  ['inbox',     'Cerrar pendientes y correo',         'C', 'work',   'afternoon'],
+  ['clean',     'Limpieza de casa',                   'C', 'habits', 'afternoon'],
+  ['tidy',      'Ordenar 10 minutos',                 'E', 'habits', 'night'],
+  ['money',     'Anotar los gastos del día',          'E', 'work',   'night'],
+  ['prep',      'Dejar listo el día siguiente',       'E', 'habits', 'night'],
+].map(([id, title, rank, cat, block, stat]) => ({ id, title, rank, cat, block, stat: stat || CONFIG.CATS[cat].stat }));
+/** Las únicas del catálogo que tiene sentido hacer más de una vez al día. El resto entra una sola vez. */
+const REPEATABLE = ['pushups', 'walk', 'cardio', 'core', 'mobility', 'fruit', 'snack', 'podcast', 'language', 'review', 'puzzle', 'project', 'study', 'read', 'meditate', 'deep', 'clean', 'tidy'];
+CATALOG.forEach(c => c.repeat = REPEATABLE.includes(c.id));
+
+/** Registro rápido: un toque lo añade ya cumplido. No cuenta para el 80 %. */
+const QUICK = [
+  ['q-water',   'Vaso de agua',           'E', 'meals',    'VIT'],
+  ['q-meal',    'Comida saludable',       'C', 'meals',    'VIT'],
+  ['q-stretch', 'Pausa para estirar',     'E', 'training', 'STR'],
+  ['q-walk',    'Paseo de 10 min',        'E', 'training', 'STR'],
+  ['q-read',    'Lectura de 10 min',      'E', 'study',    'INT'],
+  ['q-tidy',    'Tarea pendiente resuelta', 'E', 'work',   'DIS'],
+].map(([id, title, rank, cat, stat]) => ({ id, title, rank, cat, stat }));
 const STAT_IDS = Object.keys(CONFIG.STATS);
 const WEEKDAYS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];   // índice = Date.getDay()
 const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
@@ -488,6 +597,7 @@ const todayKey = () => dateKey(new Date());
 const addDays = (key, n) => { const d = toDate(key); d.setDate(d.getDate() + n); return dateKey(d); };
 const diffDays = (a, b) => Math.round((toDate(b) - toDate(a)) / 864e5);
 const mondayOf = key => addDays(key, -((toDate(key).getDay() + 6) % 7));
+const sameTitle = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const longDate = key => cap(toDate(key).toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' }));
 const shortDate = key => toDate(key).toLocaleDateString('es', { day: 'numeric', month: 'short' });
@@ -498,11 +608,14 @@ const shortDate = key => toDate(key).toLocaleDateString('es', { day: 'numeric', 
 let state;                       // ÚNICA fuente de verdad persistida
 const ui = {                     // estado de interfaz, no se guarda
   tab: 'missions', groupBy: 'block', statRange: 'total', heatSel: null,
-  justDone: null, shownToday: null,
+  justDone: null, shownToday: null, catalogBy: 'block',
 };
 
 const emptyStats = () => ({ STR: 0, VIT: 0, INT: 0, DIS: 0 });
-const newDay = (date, missions = []) => ({ date, missions, training: null, trainingDraft: '', bossXp: emptyStats() });
+const defaultSettings = () => ({ sound: false, repeat: 'decay', mode: 'custom', ascendEvery: CONFIG.ASCEND.every, ascendAmount: CONFIG.ASCEND.amount });
+/** Ronda del modo Ascendente: última subida, añadidas en la ronda actual, sugerencias descartadas y aplazamiento. */
+const newAscend = (last = todayKey(), skip = []) => ({ last, taken: 0, skip, snooze: null });
+const newDay = (date, missions = [], template = null) => ({ date, template, missions, training: null, trainingDraft: '', bossXp: emptyStats() });
 
 const Store = {
   load() {
@@ -532,20 +645,26 @@ const Store = {
     const pick = (v, set, d) => typeof v === 'string' && Object.hasOwn(set, v) ? v : d;
     const isDate = v => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) && !isNaN(toDate(v)) && dateKey(toDate(v)) === v;
     const id = v => typeof v === 'string' && /^[\w-]{1,40}$/.test(v) ? v : uid();
+    const ref = v => typeof v === 'string' && /^[\w-]{1,40}$/.test(v) ? v : null;
     const stats = v => Object.fromEntries(STAT_IDS.map(s => [s, num(obj(v)[s])]));
     const reward = v => v && typeof v === 'object'
       ? { xp: num(v.xp), gold: num(v.gold), stat: pick(v.stat, CONFIG.STATS, 'DIS'), day: isDate(v.day) ? v.day : null } : null;
     const mission = v => {
       v = obj(v);
       const cat = pick(v.cat, CONFIG.CATS, 'habits');
-      return { id: id(v.id), title: str(v.title, 'Misión') || 'Misión', rank: pick(v.rank, CONFIG.RANKS, 'E'), cat,
+      // load = n.ª vez en el día, tpl = vino de una plantilla, bonus = registro rápido. Las partidas antiguas no los traen.
+      const bonus = v.bonus === true && !!v.reward && QUICK.some(q => q.title === v.title);
+      return { load: clamp(num(v.load, 1), 1, 999), tpl: !bonus && v.tpl !== false, bonus,
+        repeat: typeof v.repeat === 'boolean' ? v.repeat : CATALOG.some(c => c.repeat && sameTitle(c.title, str(v.title))), id: id(v.id), title: str(v.title, 'Misión') || 'Misión', rank: pick(v.rank, CONFIG.RANKS, 'E'), cat,
         stat: pick(v.stat, CONFIG.STATS, CONFIG.CATS[cat].stat), block: pick(v.block, CONFIG.BLOCKS, 'morning'), reward: reward(v.reward) };
     };
     const training = v => v && typeof v === 'object'
       ? { status: v.status === 'done' ? 'done' : 'missed', type: str(v.type, 'Fuerza', 30), notes: str(v.notes, '', 1000), reward: reward(v.reward) } : null;
     const day = v => {
       v = obj(v);
-      return { date: isDate(v.date) ? v.date : todayKey(), missions: arr(v.missions).map(mission), training: training(v.training),
+      // Una versión anterior duplicaba misiones al cargar otra plantilla: se quitan las copias sin completar.
+      const missions = arr(v.missions).map(mission).filter(m => m.reward || !m.tpl || m.load === 1);
+      return { date: isDate(v.date) ? v.date : todayKey(), template: ref(v.template), missions, training: training(v.training),
         trainingDraft: str(v.trainingDraft, '', 1000), bossXp: stats(v.bossXp) };
     };
 
@@ -558,7 +677,7 @@ const Store = {
         training: h.training ? { status: h.training.status === 'done' ? 'done' : 'missed', type: str(h.training.type, '', 30), notes: str(h.training.notes, '', 1000) } : null };
     }
     const undo = raw.undoClose && raw.undoClose.day ? {
-      day: day(raw.undoClose.day), streak: num(raw.undoClose.streak), best: num(raw.undoClose.best), penalty: num(raw.undoClose.penalty),
+      day: day(raw.undoClose.day), streak: num(raw.undoClose.streak), best: num(raw.undoClose.best), penalty: num(raw.undoClose.penalty), plan: ref(raw.undoClose.plan),
     } : null;
     return {
       version: 1,
@@ -567,21 +686,39 @@ const Store = {
       stats: stats(raw.stats),
       streak: { current: num(obj(raw.streak).current), best: num(obj(raw.streak).best) },
       day: day(raw.day),
+      plan: ref(raw.plan),
       templates: arr(raw.templates).map(t => ({ id: id(obj(t).id), name: str(obj(t).name, 'Plantilla', 60) || 'Plantilla',
-        days: arr(obj(t).days).filter(d => Number.isInteger(d) && d >= 0 && d < 7), missions: arr(obj(t).missions).map(mission).map(m => ({ ...m, reward: null })) })),
+        mode: obj(t).mode === 'custom' ? null : pick(obj(t).mode, CONFIG.MODES, null),
+        days: arr(obj(t).days).filter(d => Number.isInteger(d) && d >= 0 && d < 7), missions: arr(obj(t).missions).map(mission).map(m => ({ ...m, reward: null, load: 1, tpl: true, bonus: false })) })),
       bosses: arr(raw.bosses).map(b => ({ id: id(obj(b).id), title: str(obj(b).title, 'Jefe') || 'Jefe', stat: pick(obj(b).stat, CONFIG.STATS, 'DIS'),
         target: clamp(num(obj(b).target, 1), 1, 20), hits: num(obj(b).hits), week: isDate(obj(b).week) ? b.week : mondayOf(todayKey()), reward: reward(obj(b).reward) })),
       rewards: arr(raw.rewards).map(r => ({ id: id(obj(r).id), name: str(obj(r).name, 'Recompensa', 100) || 'Recompensa', cost: Math.max(1, num(obj(r).cost, 100)) })),
       redemptions: arr(raw.redemptions).slice(0, 100).map(r => ({ id: id(obj(r).id), name: str(obj(r).name, '', 100), cost: num(obj(r).cost), date: isDate(obj(r).date) ? r.date : todayKey() })),
       history,
       undoClose: undo,
-      settings: { sound: !!obj(raw.settings).sound },
+      settings: Store.settings(obj(raw.settings)),
+      ascend: { last: isDate(obj(raw.ascend).last) ? raw.ascend.last : todayKey(), taken: num(obj(raw.ascend).taken),
+        skip: arr(obj(raw.ascend).skip).filter(x => CATALOG.some(c => c.id === x)), snooze: isDate(obj(raw.ascend).snooze) ? raw.ascend.snooze : null },
+    };
+  },
+
+  /** Ajustes válidos a partir de valores externos o de un formulario. Lo que falte toma su valor por defecto. */
+  settings(v) {
+    const d = defaultSettings(), has = (set, k) => typeof k === 'string' && Object.hasOwn(set, k);
+    const int = (n, max, def) => Math.round(+n) >= 1 ? Math.min(max, Math.round(+n)) : def;
+    return {
+      sound: !!v.sound,
+      repeat: has(CONFIG.REPEAT_MODES, v.repeat) ? v.repeat : d.repeat,
+      mode: has(CONFIG.MODES, v.mode) ? v.mode : d.mode,
+      ascendEvery: int(v.ascendEvery, CONFIG.ASCEND.maxEvery, d.ascendEvery),
+      ascendAmount: int(v.ascendAmount, CONFIG.ASCEND.maxAmount, d.ascendAmount),
     };
   },
 
   /** Plantillas, jefes y recompensas iniciales (todo editable desde la app). */
   seedContent() {
-    const m = (title, rank, cat, block, stat) => ({ id: uid(), title, rank, cat, block, stat: stat || CONFIG.CATS[cat].stat, reward: null });
+    const m = (title, rank, cat, block, stat) => ({ id: uid(), title, rank, cat, block, stat: stat || CONFIG.CATS[cat].stat, reward: null,
+      repeat: CATALOG.some(c => c.repeat && sameTitle(c.title, title)) });
     const meals = () => [
       m('Desayuno con proteína', 'C', 'meals', 'morning'),
       m('Almuerzo planificado', 'C', 'meals', 'afternoon'),
@@ -639,8 +776,8 @@ const Store = {
     const s = {
       version: 1, demo: true,
       player: { name: 'Jugador', xp: 0, gold: 420 }, stats: emptyStats(), streak: { current: 6, best: 19 },
-      day: null, ...Store.seedContent(), redemptions: [{ id: uid(), name: '1 hora extra de videojuegos', cost: 150, date: addDays(today, -3) }],
-      history: {}, undoClose: null, settings: { sound: false },
+      day: null, plan: null, ...Store.seedContent(), redemptions: [{ id: uid(), name: '1 hora extra de videojuegos', cost: 150, date: addDays(today, -3) }],
+      history: {}, undoClose: null, settings: defaultSettings(), ascend: newAscend(),
     };
     let seed = 42;                                                  // aleatorio determinista
     const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -670,22 +807,26 @@ const Store = {
     const pad = Math.max(0, lv.need - lv.into - 90);
     s.player.xp += pad;
     s.stats.VIT += Math.floor(pad / 2); s.stats.DIS += Math.ceil(pad / 2);
-    s.day = newDay(today, Engine.missionsFrom(s.templates[0].missions));
+    s.day = newDay(today, Engine.missionsFrom(s.templates[0].missions), s.templates[0].id);
     return s;
   },
 
-  /** Partida limpia. Conserva plantillas, jefes, recompensas y nombre si se pasa un estado previo. */
-  fresh(prev) {
+  /** Partida limpia. Conserva plantillas, jefes, recompensas y nombre si se pasa un estado previo.
+      `options` sobrescribe ajustes (mode, ascendEvery...). El modo Ascendente vuelve a sus misiones base. */
+  fresh(prev, options = {}) {
     const base = prev || Store.seedContent(), today = todayKey();
-    const tpl = base.templates.find(t => t.days.includes(toDate(today).getDay())) || base.templates[0];
+    const settings = Store.settings({ ...(prev ? prev.settings : {}), ...options }), { mode } = settings;
+    const templates = clone(base.templates).filter(t => !(mode === 'ascend' && t.mode === 'ascend'));
+    if (mode !== 'custom' && !templates.some(t => t.mode === mode)) templates.push(Engine.buildRoutine(mode));
+    const tpl = Engine.templateFor(today, { templates, settings }) || templates[0];
     return {
       version: 1, demo: false,
       player: { name: prev ? prev.player.name : 'Jugador', xp: 0, gold: 0 }, stats: emptyStats(), streak: { current: 0, best: 0 },
-      day: newDay(today, tpl ? Engine.missionsFrom(tpl.missions) : []),
-      templates: clone(base.templates),
+      day: tpl ? newDay(today, Engine.missionsFrom(tpl.missions), tpl.id) : newDay(today), plan: null,
+      templates,
       bosses: base.bosses.map(b => ({ ...b, hits: 0, reward: null, week: mondayOf(today) })),
       rewards: clone(base.rewards), redemptions: [], history: {}, undoClose: null,
-      settings: { sound: prev ? prev.settings.sound : false },
+      settings, ascend: newAscend(today),
     };
   },
 };
@@ -707,9 +848,18 @@ const Engine = {
   multiplier: (streak = state.streak.current) => (CONFIG.MULTIPLIERS.find(m => streak >= m.days) || { value: 1 }).value,
 
   /* ---- Recompensas: grant devuelve un recibo que revoke deshace con exactitud ---- */
-  preview: baseXp => ({ xp: Math.round(baseXp * Engine.multiplier()), gold: Math.round(baseXp * CONFIG.GOLD_RATE) }),
-  grant(stat, baseXp) {
-    const r = { ...Engine.preview(baseXp), stat, day: state.day.date };
+  /** Fracción de XP y oro para la n.ª vez en el día, según el ajuste de repetición. */
+  repeatFactor(load) {
+    const r = CONFIG.REPEAT_MODES[state.settings.repeat], at = list => list[Math.min(load, list.length) - 1];
+    return { xp: at(r.xp), gold: at(r.gold) };
+  },
+  preview(baseXp, load = 1) {
+    const f = Engine.repeatFactor(load);
+    return { xp: Math.round(baseXp * Engine.multiplier() * f.xp), gold: Math.round(baseXp * CONFIG.GOLD_RATE * f.gold) };
+  },
+  previewMission: m => Engine.preview(CONFIG.RANKS[m.rank].xp, m.load),
+  grant(stat, baseXp, load = 1) {
+    const r = { ...Engine.preview(baseXp, load), stat, day: state.day.date };
     state.player.xp += r.xp; state.player.gold += r.gold; state.stats[stat] += r.xp;
     return r;
   },
@@ -724,12 +874,20 @@ const Engine = {
   /* ---- Jornada ---- */
   isFuture: () => state.day.date > todayKey(),             // se cerró el día y el siguiente no ha empezado
   isStale: () => state.day.date < todayKey(),              // quedó una jornada anterior sin cerrar
-  missionsFrom: list => list.map(m => ({ ...m, id: uid(), reward: null })),
-  templateFor: date => state.templates.find(t => t.days.includes(toDate(date).getDay())),
+  /** Copias listas para un tablero, sin títulos repetidos. */
+  missionsFrom: list => list.filter((m, i) => list.findIndex(x => sameTitle(x.title, m.title)) === i)
+    .map(m => ({ ...m, id: uid(), reward: null, load: 1, tpl: true, bonus: false })),
+  /** Misiones propias del día: sin repeticiones ni registros rápidos. Son las que se repiten al día siguiente. */
+  baseMissions: day => day.missions.filter(m => !m.bonus && m.load === 1),
+  /** Misiones que cuentan para el 80 %. Si solo quedan repeticiones, cuentan ellas. */
+  counted(day = state.day) { const base = Engine.baseMissions(day); return base.length ? base : day.missions.filter(m => !m.bonus); },
+  /** Plantilla que toca en una fecha: la del modo de dificultad o, en «Mis plantillas», la del día de la semana. */
+  templateFor: (date, s = state) => Engine.routine(s.settings.mode, s) || s.templates.find(t => t.days.includes(toDate(date).getDay())),
   progress(day = state.day) {
-    const total = day.missions.length, done = day.missions.filter(m => m.reward).length;
+    const list = Engine.counted(day), total = list.length, done = list.filter(m => m.reward).length;
+    const extra = day.missions.filter(m => !m.bonus && !list.includes(m));
     const needed = Math.ceil(total * CONFIG.SUCCESS_PCT / 100);
-    return { total, done, needed, left: Math.max(0, needed - done), pct: total ? done / total * 100 : 0,
+    return { extra: extra.length, extraDone: extra.filter(m => m.reward).length, total, done, needed, left: Math.max(0, needed - done), pct: total ? done / total * 100 : 0,
       success: total > 0 && done * 100 >= total * CONFIG.SUCCESS_PCT };
   },
   dayTotals(day = state.day) {
@@ -749,7 +907,7 @@ const Engine = {
       m.reward = null;
       return { undone: true };
     }
-    m.reward = Engine.grant(m.stat, CONFIG.RANKS[m.rank].xp);
+    m.reward = Engine.grant(m.stat, CONFIG.RANKS[m.rank].xp, m.load);
     return { reward: m.reward };
   },
   removeMission(id) {
@@ -758,12 +916,143 @@ const Engine = {
     state.day.missions = state.day.missions.filter(x => x.id !== id);
     return true;
   },
-  /** Carga una plantilla conservando lo ya completado, sin duplicar esas misiones. */
-  applyTemplate(tpl) {
-    const kept = state.day.missions.filter(m => m.reward);
-    const titles = new Set(kept.map(m => m.title.trim().toLowerCase()));
-    state.day.missions = kept.concat(Engine.missionsFrom(tpl.missions.filter(m => !titles.has(m.title.trim().toLowerCase()))));
+  /** Qué número de vez sería añadir hoy una misión con este título. */
+  loadFor(title, bonus = false) {
+    return 1 + Math.max(0, ...state.day.missions.filter(m => m.bonus === bonus && sameTitle(m.title, title)).map(m => m.load));
   },
+  /** Una misión que ya está hoy solo puede volver a entrar si es repetible. */
+  canAdd: m => !!m.repeat || Engine.loadFor(m.title) === 1,
+  /** Añade una misión suelta, o devuelve null si ya está y no se puede repetir. */
+  addMission(m) {
+    if (!Engine.canAdd(m)) return null;
+    const added = { ...m, id: uid(), reward: null, load: Engine.loadFor(m.title), tpl: false, bonus: false };
+    state.day.missions.push(added);
+    return added;
+  },
+  /** Se puede volver a hacer: es repetible, está completada y no hay otra copia esperando. */
+  canRepeat: m => m.repeat && !!m.reward && m.load === Engine.loadFor(m.title) - 1
+    && !state.day.missions.some(x => !x.bonus && !x.reward && sameTitle(x.title, m.title)),
+
+  /* ---- Plantilla del día ---- */
+  /** La plantilla solo se puede poner en una jornada que no ha empezado, o en una que está vacía. */
+  canLoad: () => Engine.isFuture() || !state.day.missions.some(m => !m.bonus),
+  /** Plantilla puesta en el tablero, si aún queda alguna de sus misiones. */
+  loaded: () => state.day.missions.some(m => m.tpl) ? state.day.template : null,
+  /** Sustituye las misiones de plantilla; las que añadió el jugador por su cuenta se quedan, sin duplicarse. */
+  loadTemplate(tpl) {
+    if (!Engine.canLoad()) return false;
+    const list = Engine.missionsFrom(tpl.missions);
+    state.day.missions = list.concat(state.day.missions.filter(m => !m.tpl && (m.bonus || !list.some(x => sameTitle(x.title, m.title)))));
+    state.day.template = tpl.id;
+    return true;
+  },
+  /** Plantilla que se cargará en la próxima jornada: la elegida a mano o la que toca. */
+  nextTemplate: date => state.templates.find(t => t.id === state.plan) || Engine.templateFor(date),
+  /** Retira de un conjunto de misiones las que sigan pendientes; las completadas conservan su recompensa. */
+  dropPending(ids) {
+    const before = state.day.missions.length;
+    state.day.missions = state.day.missions.filter(m => m.reward || !ids.includes(m.id));
+    return before - state.day.missions.length;
+  },
+
+  /** Completa varias misiones a la vez. */
+  completeMany(ids) {
+    const reward = { xp: 0, gold: 0 }, done = [];
+    state.day.missions.forEach(m => {
+      if (m.reward || !ids.includes(m.id)) return;
+      m.reward = Engine.grant(m.stat, CONFIG.RANKS[m.rank].xp, m.load);
+      reward.xp += m.reward.xp; reward.gold += m.reward.gold; done.push(m.id);
+    });
+    return done.length ? { reward, done } : null;
+  },
+  /** Deshace completeMany: o se devuelve todo el oro, o no se toca nada. */
+  uncompleteMany(ids) {
+    const list = state.day.missions.filter(m => m.reward && ids.includes(m.id));
+    if (state.player.gold < list.reduce((a, m) => a + m.reward.gold, 0)) return false;
+    list.forEach(m => { Engine.revoke(m.reward); m.reward = null; });
+    return true;
+  },
+
+  /* ---- Registro rápido ---- */
+  quickCount: q => state.day.missions.filter(m => m.bonus && m.title === q.title).length,
+  quickLog(id) {
+    const q = QUICK.find(x => x.id === id);
+    if (!q) return null;
+    const h = new Date().getHours(), load = Engine.loadFor(q.title, true);
+    const reward = Engine.grant(q.stat, CONFIG.RANKS[q.rank].xp, load);
+    state.day.missions.push({ ...q, id: uid(), block: h < 12 ? 'morning' : h < 19 ? 'afternoon' : 'night', load, tpl: false, bonus: true, repeat: false, reward });
+    return { reward };
+  },
+  quickUndo(id) {
+    const q = QUICK.find(x => x.id === id), last = q && state.day.missions.filter(m => m.bonus && m.title === q.title).pop();
+    return !last || Engine.removeMission(last.id);
+  },
+
+  /* ---- Dificultad ---- */
+  fromCatalog(id) { const { id: _, ...m } = CATALOG.find(c => c.id === id); return { ...m, id: uid(), reward: null, load: 1, tpl: true, bonus: false }; },
+  buildRoutine: mode => ({ id: uid(), name: CONFIG.MODES[mode].routine, mode, days: [], missions: CONFIG.MODES[mode].pack.map(Engine.fromCatalog) }),
+  routine: (mode = state.settings.mode, s = state) => s.templates.find(t => t.mode === mode),
+  /** Cambia de modo; devuelve si el tablero se actualizó ya. Reutiliza la plantilla del modo si ya existía, con los cambios que le hiciera el jugador. */
+  setMode(mode) {
+    if (mode !== 'custom' && !Engine.routine(mode)) state.templates.push(Engine.buildRoutine(mode));
+    state.settings.mode = mode;
+    state.plan = null;
+    if (mode === 'ascend') state.ascend = newAscend();
+    const tpl = Engine.templateFor(state.day.date);
+    return !!tpl && Engine.loadTemplate(tpl);                          // la jornada en curso no se toca
+  },
+  /* ---- Modo Ascendente ---- */
+  /** Próximas sugerencias: lo que falta en la rutina, primero lo fácil y del atributo con menos misiones. */
+  ascendPicks(routine, amount) {
+    const count = emptyStats(), ease = Object.keys(CONFIG.RANKS), out = [];
+    routine.missions.forEach(m => count[m.stat]++);
+    const pool = CATALOG.filter(c => !routine.missions.some(m => sameTitle(m.title, c.title)));
+    const skipped = c => state.ascend.skip.includes(c.id) ? 1 : 0;
+    while (out.length < amount && pool.length) {
+      const picked = c => out.some(o => o.stat === c.stat) ? 1 : 0;
+      pool.sort((a, b) => skipped(a) - skipped(b) || picked(a) - picked(b) || count[a.stat] - count[b.stat] || ease.indexOf(a.rank) - ease.indexOf(b.rank));
+      const c = pool.shift(); count[c.stat]++; out.push(c);
+    }
+    return out;
+  },
+  /** Estado del modo Ascendente, o null si no está activo. */
+  ascendInfo() {
+    const routine = state.settings.mode === 'ascend' && Engine.routine();
+    if (!routine) return null;
+    const { ascendEvery: every, ascendAmount: amount } = state.settings, { last, taken, snooze } = state.ascend, today = todayKey();
+    const picks = Engine.ascendPicks(routine, Math.max(1, amount - taken));
+    const wait = Math.max(clamp(every - diffDays(last, today), 0, every), snooze ? clamp(diffDays(today, snooze), 0, 1) : 0);
+    const days = Object.entries(state.history).filter(([k]) => k >= last && k < today);
+    return { picks, wait, taken, due: !wait && !Engine.isStale() && picks.length > 0, days: days.length, ok: days.filter(([, h]) => h.success).length };
+  },
+  /** Añade hábitos a la rutina, desde la próxima jornada (incluida la que esté preparada sin empezar). Devuelve lo necesario para deshacerlo. */
+  ascendAdd(ids) {
+    const routine = Engine.routine(), undo = { ascend: clone(state.ascend), tpl: [], day: [] };
+    ids.forEach(id => {
+      const m = Engine.fromCatalog(id);
+      routine.missions.push(m); undo.tpl.push(m.id);
+      if (!Engine.isFuture() || Engine.loadFor(m.title) > 1) return;
+      const [copy] = Engine.missionsFrom([m]);
+      state.day.missions.push(copy); undo.day.push(copy.id);
+    });
+    state.ascend.taken += ids.length;
+    if (state.ascend.taken >= state.settings.ascendAmount) Engine.ascendFinish();
+    return undo;
+  },
+  ascendUndo(u) {
+    const routine = Engine.routine('ascend');
+    if (routine) routine.missions = routine.missions.filter(m => !u.tpl.includes(m.id));
+    Engine.dropPending(u.day);
+    state.ascend = u.ascend;
+  },
+  ascendFinish() { state.ascend = newAscend(todayKey(), state.ascend.skip); },
+  ascendShuffle(ids) {
+    state.ascend.skip = [...new Set([...state.ascend.skip, ...ids])];
+    const r = Engine.routine(), left = CATALOG.filter(c => !state.ascend.skip.includes(c.id) && !r.missions.some(m => sameTitle(m.title, c.title)));
+    if (left.length < state.settings.ascendAmount) state.ascend.skip = ids;   // se vio todo el catálogo: vuelve a empezar
+  },
+  /** Aplaza a mañana; si ya se añadió algo en esta ronda, la da por terminada. */
+  ascendPostpone() { if (state.ascend.taken) Engine.ascendFinish(); else state.ascend.snooze = addDays(todayKey(), 1); },
 
   /** Registro de entrenamiento: la bonificación solo se otorga una vez por jornada. */
   logTraining(status, type, notes) {
@@ -819,7 +1108,7 @@ const Engine = {
   /** Evalúa el día, actualiza la racha y prepara el siguiente. templateId null = repetir misiones. */
   closeDay(templateId) {
     const c = Engine.previewClose(), day = state.day, totals = Engine.dayTotals();
-    state.undoClose = { day: clone(day), streak: state.streak.current, best: state.streak.best, penalty: c.penalty };
+    state.undoClose = { day: clone(day), streak: state.streak.current, best: state.streak.best, penalty: c.penalty, plan: templateId || null };
     if (!c.neutral || totals.xp) {
       state.history[day.date] = { done: c.done, total: c.total, xp: totals.xp, gold: totals.gold, success: c.success, stats: totals.stats,
         training: day.training ? { status: day.training.status, type: day.training.type, notes: day.training.notes } : null };
@@ -828,7 +1117,8 @@ const Engine = {
     state.streak.current = c.streak;
     state.player.gold -= c.penalty;
     const tpl = state.templates.find(t => t.id === templateId);
-    state.day = newDay(c.next, Engine.missionsFrom(tpl ? tpl.missions : day.missions));
+    state.day = newDay(c.next, Engine.missionsFrom(tpl ? tpl.missions : Engine.baseMissions(day)), tpl ? tpl.id : null);
+    state.plan = null;
     return c;
   },
   /** Reabre la jornada cerrada mientras la siguiente aún no haya empezado. */
@@ -841,6 +1131,7 @@ const Engine = {
     state.streak = { current: u.streak, best: u.best };
     state.player.gold += u.penalty;
     state.day = u.day;
+    state.plan = u.plan;
     state.undoClose = null;
   },
 
@@ -931,17 +1222,59 @@ const Render = {
     const hw = $('.heat-wrap', root); if (hw) hw.scrollLeft = hw.scrollWidth;
   },
 
+  /** Qué fracción da la n.ª vez, en palabras. */
+  repeatText(load) {
+    const f = Engine.repeatFactor(load), pct = x => Math.round(x * 100) + '\u00a0%';
+    return f.gold === f.xp ? `${pct(f.xp)} de XP y oro` : `${pct(f.xp)} de XP${f.gold ? ` y ${pct(f.gold)} de oro` : ', sin oro'}`;
+  },
+  gain: r => `<span class="gain num">+${r.xp} XP<small>${r.gold ? `+${r.gold} oro` : 'sin oro'}</small></span>`,
+
   mission(m, showBlock) {
-    const r = m.reward || Engine.preview(CONFIG.RANKS[m.rank].xp);
+    const r = m.reward || Engine.previewMission(m);
     return `<li class="mission ${m.reward ? 'done' : ''} ${ui.justDone === m.id ? 'just' : ''}">
       <button class="mission-main" role="checkbox" aria-checked="${!!m.reward}" data-action="toggle-mission" data-id="${esc(m.id)}">
         <span class="check">${icon('check')}</span>
         <span class="rank ${m.rank}" title="${CONFIG.RANKS[m.rank].name}">${m.rank}</span>
-        <span><span class="title">${esc(m.title)}</span><span class="meta">${statTag(m.stat)}<span>${showBlock ? CONFIG.BLOCKS[m.block] : CONFIG.CATS[m.cat].name}</span></span></span>
-        <span class="gain num">+${r.xp} XP<small>+${r.gold} oro</small></span>
+        <span><span class="title">${esc(m.title)}</span><span class="meta">${statTag(m.stat)}<span>${showBlock ? CONFIG.BLOCKS[m.block] : CONFIG.CATS[m.cat].name}</span>${m.load > 1 ? `<span class="rep">${m.load}.ª vez${m.reward ? '' : `, ${Math.round(Engine.repeatFactor(m.load).xp * 100)} %`}</span>` : ''}</span></span>
+        ${Render.gain(r)}
       </button>
-      <button class="icon-btn" data-action="edit-mission" data-id="${esc(m.id)}" aria-label="Editar ${esc(m.title)}">${icon('edit')}</button>
+      ${Engine.canRepeat(m) ? `<button class="icon-btn" style="color:var(--accent)" data-action="repeat-mission" data-id="${esc(m.id)}" data-tip="Hacerla otra vez" aria-label="Repetir ${esc(m.title)}">${icon('repeat')}</button>` : ''}<button class="icon-btn" data-action="edit-mission" data-id="${esc(m.id)}" aria-label="Editar ${esc(m.title)}">${icon('edit')}</button>
     </li>`;
+  },
+
+  /** Encabezado de un grupo de misiones, con el atajo para completarlas todas. */
+  groupHead(name, list, key) {
+    const left = list.filter(m => !m.reward).length;
+    return `<div class="row between" style="min-height:44px"><div class="group-head"><h3>${name}</h3><span class="muted small num">${list.length - left} de ${list.length}</span></div>
+      ${left > 1 && !Engine.isFuture() ? `<button class="btn quiet" data-action="complete-group" data-id="${key}" aria-label="Completar las ${left} pendientes de ${name}">${icon('check')}Completar ${left}</button>` : ''}</div>`;
+  },
+
+  quick(list) {
+    return `<ul class="quick">${list.map(q => {
+      const c = Engine.quickCount(q), r = Engine.preview(CONFIG.RANKS[q.rank].xp, Engine.loadFor(q.title, true));
+      return `<li><button data-action="quick-log" data-id="${q.id}"><b><i class="dot" style="--c:var(--${q.stat})"></i>${q.title}</b><span class="small muted num">+${r.xp} XP, ${r.gold ? `+${r.gold} oro` : 'sin oro'}</span></button>
+        ${c ? `<button class="undo num" data-action="quick-undo" data-id="${q.id}" aria-label="${q.title}: ${c} hoy. Quitar el último">x${c}<small>Quitar</small></button>` : ''}</li>`;
+    }).join('')}</ul>`;
+  },
+
+  ascend() {
+    const a = Engine.ascendInfo();
+    if (!a || !a.due) return '';
+    const n = a.picks.length;
+    return `<section class="ascend" aria-label="Modo Ascendente">
+      <div><h3>${a.taken ? 'Puedes sumar otro hábito' : 'Es momento de subir la exigencia'}</h3>
+        <p class="muted small">${a.days ? `Superaste ${a.ok} de las últimas ${plural(a.days, 'jornada', 'jornadas')}. ${a.ok === a.days ? 'Vas muy bien.' : a.ok * 2 < a.days ? 'Quizá te convenga aplazarlo y afianzar lo que ya tienes.' : 'Añade solo lo que te veas capaz de mantener.'}` : 'Añade solo lo que te veas capaz de mantener.'} ${Engine.isFuture() ? 'Entran en tu rutina y en el día que estás preparando.' : 'Entran en tu rutina desde la próxima jornada.'}</p></div>
+      <ul class="picks">${a.picks.map(c => `<li><span class="rank ${c.rank}">${c.rank}</span><div><b>${esc(c.title)}</b><div class="meta small muted">${statTag(c.stat)}<span>${CONFIG.BLOCKS[c.block]}</span></div></div>${Render.gain(Engine.preview(CONFIG.RANKS[c.rank].xp))}
+        <button class="icon-btn" data-action="ascend-add" data-id="${c.id}" aria-label="Añadir ${esc(c.title)}">${icon('plus')}</button></li>`).join('')}</ul>
+      <div class="row">${n > 1 ? `<button class="btn primary" data-action="ascend-add" data-id="${a.picks.map(c => c.id).join(',')}">Añadir ${n === 2 ? 'las dos' : `las ${n}`}</button>` : ''}
+        <button class="btn" data-action="ascend-shuffle" data-id="${a.picks.map(c => c.id).join(',')}">Ver otras</button>
+        <button class="btn quiet" data-action="ascend-postpone">${a.taken ? 'Con eso basta' : 'Posponer a mañana'}</button></div></section>`;
+  },
+
+  modeLine() {
+    const a = Engine.ascendInfo(), m = CONFIG.MODES[state.settings.mode];
+    const next = !a ? '' : !a.picks.length ? ', catálogo completo' : a.wait ? `, próxima subida en ${plural(a.wait, 'día', 'días')}` : '';
+    return `<button class="mode-link" data-action="settings">${state.settings.mode === 'custom' ? 'Rutina: mis plantillas' : 'Modo ' + m.name}${next}. <u>Cambiar</u></button>`;
   },
 
   boss(b) {
@@ -959,33 +1292,37 @@ const Render = {
   },
 
   missions() {
-    const d = state.day, p = Engine.progress(), locked = Engine.isFuture(), byBlock = ui.groupBy === 'block';
+    const d = state.day, p = Engine.progress(), locked = Engine.isFuture(), byBlock = ui.groupBy === 'block', canLoad = Engine.canLoad();
+    const when = canLoad ? d.date : Engine.previewClose().next, chosen = canLoad ? Engine.loaded() : (Engine.nextTemplate(when) || {}).id;
     const groups = byBlock ? CONFIG.BLOCKS : Object.fromEntries(Object.entries(CONFIG.CATS).map(([k, c]) => [k, c.name]));
     const status = !p.total ? 'Sin misiones todavía' : p.done === p.total ? 'Día perfecto: todas completadas' : p.success ? 'Racha asegurada por hoy'
       : `${p.left === 1 ? 'Falta 1 misión' : `Faltan ${p.left} misiones`} para la racha`;
     const sections = Object.entries(groups).map(([k, name]) => {
-      const list = d.missions.filter(m => (byBlock ? m.block : m.cat) === k);
+      const list = d.missions.filter(m => !m.bonus && (byBlock ? m.block : m.cat) === k);
       if (!list.length) return '';
-      return `<section class="section"><div class="group-head"><h3>${name}</h3><span class="muted small num">${list.filter(m => m.reward).length} de ${list.length}</span></div>
+      return `<section class="section">${Render.groupHead(name, list, k)}
         <ul class="missions ${locked ? 'locked' : ''}">${list.map(m => Render.mission(m, !byBlock)).join('')}</ul></section>`;
     }).join('');
 
     return `
       <section class="day-head">
-        <div class="row between" style="flex-wrap:nowrap"><div><h2>${esc(longDate(d.date))}</h2><p class="muted">${status}</p></div>
+        <div class="row between" style="flex-wrap:nowrap"><div><h2>${esc(longDate(d.date))}</h2><p class="muted">${status}</p>${p.extra ? `<p class="small muted num">${p.extraDone} de ${p.extra} repeticiones hechas. Son extra: no cuentan para la racha.</p>` : ''}${Render.modeLine()}</div>
           <button class="btn primary" style="flex:none" data-action="close-day" ${locked ? 'disabled' : ''}>Cerrar día</button></div>
         <div class="threshold">${bar(p.pct, 'Misiones completadas')}<span class="mark"></span><span class="mark-l">${CONFIG.SUCCESS_PCT} % racha</span>
           <span class="small muted num" style="position:absolute;left:0;bottom:0">${p.done} de ${p.total}</span></div>
       </section>
-      <section class="section" aria-label="Plantillas">
-        <div class="row between"><h3>Cargar plantilla</h3><button class="btn quiet" data-action="templates">Gestionar</button></div>
-        <div class="scroll-x">${state.templates.map(t => `<button class="btn" data-action="apply-template" data-id="${esc(t.id)}">${esc(t.name)}</button>`).join('') || '<p class="muted">Aún no hay plantillas. Créalas en Gestionar.</p>'}</div>
-      </section>
+      ${Render.ascend()}
+      ${locked ? '' : `<section class="section" aria-label="Registro rápido"><div class="group-head"><h3>Registro rápido</h3><span class="muted small">Extra: no cuenta para el ${CONFIG.SUCCESS_PCT} %</span></div>${Render.quick(QUICK)}</section>`}
       <div class="row between">
         <div class="seg" role="group" aria-label="Agrupar misiones"><button data-action="group" data-id="block" aria-pressed="${byBlock}">Horario</button><button data-action="group" data-id="cat" aria-pressed="${!byBlock}">Categoría</button></div>
-        <button class="btn" data-action="add-mission">${icon('plus')}Nueva misión</button>
+        <div class="row"><button class="btn" data-action="catalog">${icon('plus')}Catálogo</button><button class="btn" data-action="add-mission">${icon('edit')}Escribir una</button></div>
       </div>
-      ${sections || `<div class="empty"><p>No hay misiones para este día. Carga una plantilla o crea la primera.</p><button class="btn" data-action="add-mission">${icon('plus')}Nueva misión</button></div>`}
+      ${sections || `<div class="empty"><p>No hay misiones para este día. Carga una plantilla o elige del catálogo.</p><button class="btn primary" data-action="catalog">${icon('plus')}Abrir catálogo</button></div>`}
+      <section class="section" aria-label="Plantillas">
+        <div class="row between"><h3>Plantilla del ${esc(longDate(when).toLowerCase())}</h3><button class="btn quiet" data-action="templates">Gestionar</button></div>
+        <p class="muted small">${canLoad ? (locked ? 'Puedes cambiarla hasta que empiece el día.' : 'El día está vacío: elige con cuál empezar.') : 'La de hoy ya no se cambia. La que elijas se cargará al cerrar el día.'}</p>
+        <div class="scroll-x">${state.templates.map(t => `<button class="btn ${t.id === chosen ? 'on' : ''}" aria-pressed="${t.id === chosen}" data-action="apply-template" data-id="${esc(t.id)}">${t.id === chosen ? icon('check') : ''}${esc(t.name)}</button>`).join('') || '<p class="muted">Aún no hay plantillas. Créalas en Gestionar.</p>'}</div>
+      </section>
       <section class="section">
         <div class="row between"><div><h3>Jefes de la semana</h3><p class="muted small">No cuentan para el 80 % diario. Se reinician cada lunes.</p></div><button class="btn quiet" data-action="add-boss">${icon('plus')}Nuevo jefe</button></div>
         ${state.bosses.length ? `<ul class="two" style="gap:12px">${state.bosses.map(Render.boss).join('')}</ul>` : '<div class="empty">Crea un jefe para tu hito de la semana.</div>'}
@@ -993,15 +1330,16 @@ const Render = {
   },
 
   body() {
-    const meals = state.day.missions.filter(m => m.cat === 'meals'), done = meals.filter(m => m.reward).length, t = state.day.training, locked = Engine.isFuture();
+    const meals = state.day.missions.filter(m => m.cat === 'meals' && !m.bonus), first = Engine.counted().filter(m => m.cat === 'meals'), done = first.filter(m => m.reward).length, t = state.day.training, locked = Engine.isFuture();
     const bonus = t && t.reward ? t.reward : Engine.preview(CONFIG.TRAINING_XP);
     const type = t ? t.type : 'Fuerza';
     const sessions = Object.entries(state.history).filter(([, h]) => h.training).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 6);
     return `<div><h2>Entrenamiento y comidas</h2><p class="muted">${esc(longDate(state.day.date))}</p></div>
     <div class="two">
       <section class="panel">
-        <div class="row between"><h3>Comidas</h3><button class="btn quiet" data-action="add-mission" data-cat="meals">${icon('plus')}Añadir</button></div>
-        ${meals.length ? `<div class="meter"><span class="big num">${done}/${meals.length}</span><div class="segs" role="img" aria-label="${done} de ${meals.length} comidas cumplidas">${meals.map((_, i) => `<i class="${i < done ? 'on' : ''}"></i>`).join('')}</div></div>
+        <div class="row between"><h3>Comidas</h3><div class="row">${!locked && meals.filter(m => !m.reward).length > 1 ? '<button class="btn quiet" data-action="complete-group" data-id="meals" data-by="cat">' + icon('check') + 'Completar todas</button>' : ''}<button class="btn quiet" data-action="add-mission" data-cat="meals">${icon('plus')}Añadir</button></div></div>
+        ${locked ? '' : `<div class="wrap">${Render.quick(QUICK.filter(q => q.cat === 'meals'))}</div>`}
+        ${meals.length ? `<div class="meter" ${first.length ? '' : 'hidden'}><span class="big num">${done}/${first.length}</span><div class="segs" role="img" aria-label="${done} de ${first.length} comidas cumplidas">${first.map((_, i) => `<i class="${i < done ? 'on' : ''}"></i>`).join('')}</div></div>
         <ul class="missions ${locked ? 'locked' : ''}">${meals.map(m => Render.mission(m, true)).join('')}</ul>`
         : `<div class="empty"><p>Hoy no hay comidas en la lista.</p><button class="btn" data-action="add-meals">Añadir comidas habituales</button></div>`}
       </section>
@@ -1158,6 +1496,59 @@ const Dialogs = {
   statSelect: (v, dis) => `<label class="field"><span>Atributo que mejora</span><select name="stat" ${dis ? 'disabled' : ''}>${STAT_IDS.map(s => `<option value="${s}" ${v === s ? 'selected' : ''}>${CONFIG.STATS[s].name}</option>`).join('')}</select></label>`,
   invalid(name, msg) { const el = $(`#modal [name="${name}"]`); el.focus(); toast(msg); return false; },
 
+  /* ---- Dificultad y repetición ---- */
+  options: (name, value, list) => `<div class="options">${list.map(([k, title, hint]) => `<label><input type="radio" name="${name}" value="${k}" ${k === value ? 'checked' : ''}><b>${title}</b><small>${hint}</small></label>`).join('')}</div>`,
+  modeFields(v) {
+    const list = Object.entries(CONFIG.MODES).map(([k, m]) => [k, m.name, m.pack ? k === 'ascend' ? m.hint : `${m.hint}: ${m.pack.length} misiones al día` : m.hint]);
+    return `<fieldset><span class="legend">Dificultad</span>${Dialogs.options('mode', v.mode, list)}</fieldset>
+      <div class="grid-2" id="f-ascend" ${v.mode === 'ascend' ? '' : 'hidden'}><label class="field"><span>Proponer hábitos cada (días)</span><input type="number" name="ascendEvery" min="1" max="${CONFIG.ASCEND.maxEvery}" value="${v.ascendEvery}" inputmode="numeric"></label>
+        <label class="field"><span>Hábitos sugeridos cada vez</span><input type="number" name="ascendAmount" min="1" max="${CONFIG.ASCEND.maxAmount}" value="${v.ascendAmount}" inputmode="numeric"></label></div>`;
+  },
+  /** Muestra los campos del modo Ascendente solo cuando está elegido. */
+  bindMode() { $('#modal form').addEventListener('change', e => { if (e.target.name === 'mode') $('#f-ascend').hidden = e.target.value !== 'ascend'; }); },
+
+  newGame() {
+    const demo = state.demo;
+    Dialogs.open({
+      title: demo ? 'Empezar mi partida' : 'Reiniciar progreso',
+      body: `${Dialogs.modeFields({ ...state.settings, mode: demo && state.settings.mode === 'custom' ? 'medium' : state.settings.mode })}
+        <p class="small muted">Puedes cambiarla después en Ajustes. Nivel, atributos, oro, racha e historial ${demo ? 'empiezan de cero' : 'vuelven a cero y no se pueden recuperar sin una copia'}. Se conservan tus plantillas, jefes y recompensas; el modo Ascendente arranca con sus misiones base.</p>`,
+      foot: `<button type="button" class="btn quiet" data-action="close-modal">Cancelar</button><button class="btn ${demo ? 'primary' : 'danger'}">${demo ? 'Empezar' : 'Reiniciar'}</button>`,
+      onSubmit(fd) {
+        state = Store.fresh(state, Object.fromEntries(fd)); ui.tab = 'missions'; ui.heatSel = null;
+        commit(); scrollTo({ top: 0 });
+      },
+    });
+    Dialogs.bindMode();
+  },
+
+  /* ---- Catálogo ---- */
+  /** Lista de misiones predefinidas. `target` decide dónde se añaden: count, add, remove, removable, gain y canAdd. */
+  catalog(target, onClose) {
+    const groups = { block: ['block', CONFIG.BLOCKS], cat: ['cat', CONFIG.CATS], stat: ['stat', CONFIG.STATS] };
+    Dialogs.open({ title: 'Catálogo de misiones', onClose, body: '<div class="section" id="catalog"></div>', foot: '<button type="button" class="btn primary" data-action="close-modal">Listo</button>' });
+    const box = $('#catalog');
+    const draw = () => {
+      const [key, names] = groups[ui.catalogBy];
+      box.innerHTML = `<p class="small muted">${target.note}</p>
+        <div><div class="seg" role="group" aria-label="Agrupar catálogo">${[['block', 'Horario'], ['cat', 'Categoría'], ['stat', 'Atributo']].map(([k, t]) => `<button type="button" data-by="${k}" aria-pressed="${ui.catalogBy === k}">${t}</button>`).join('')}</div></div>
+        ${Object.entries(names).map(([k, v]) => `<section><h3 style="margin:8px 0">${v.name || v}</h3><ul class="picks">${CATALOG.filter(c => c[key] === k).map(c => {
+          const n = target.count(c), full = !target.canAdd(c);
+          return `<li><span class="rank ${c.rank}">${c.rank}</span><div><b>${esc(c.title)}</b><div class="meta small muted">${statTag(c.stat)}${n ? `<span style="color:var(--accent)">${full ? 'Añadida' : `Hoy x${n}`}</span>` : key === 'block' ? '' : `<span>${CONFIG.BLOCKS[c.block]}</span>`}</div></div>${Render.gain(target.gain(c))}
+            ${target.removable(c) ? `<button type="button" class="icon-btn" data-del="${c.id}" aria-label="Quitar ${esc(c.title)}">${icon('x')}</button>` : ''}${full ? '' : `<button type="button" class="icon-btn" data-add="${c.id}" aria-label="Añadir ${esc(c.title)}${n ? ' otra vez' : ''}">${icon('plus')}</button>`}</li>`;
+        }).join('')}</ul></section>`).join('')}`;
+    };
+    box.onclick = e => {
+      const b = e.target.closest('button'); if (!b) return;
+      const { by, add, del } = b.dataset, c = CATALOG.find(x => x.id === (add || del));
+      if (by) ui.catalogBy = by; else if (add) target.add(c); else if (del) target.remove(c); else return;
+      draw();
+      const next = by ? $(`[data-by="${by}"]`, box) : $(`[data-${add ? 'add' : 'del'}="${c.id}"]`, box) || $(`[data-${add ? 'del' : 'add'}="${c.id}"]`, box);
+      if (next) next.focus({ preventScroll: true });
+    };
+    draw();
+  },
+
   /** Formulario de misión, usado por el tablero y por el editor de plantillas. */
   mission({ mission, isNew, onSave, onDelete, onClose }) {
     const m = mission, done = !!m.reward;
@@ -1165,14 +1556,15 @@ const Dialogs = {
       title: isNew ? 'Nueva misión' : 'Editar misión', onClose,
       body: `<label class="field"><span>Nombre</span><input type="text" name="title" maxlength="120" value="${esc(m.title)}" placeholder="Leer 15 páginas" ${isNew ? 'data-autofocus' : ''}></label>
         <fieldset ${done ? 'disabled' : ''}><span class="legend">Dificultad</span><div class="chips">${Object.entries(CONFIG.RANKS).map(([k, r]) => `<label><input type="radio" name="rank" value="${k}" ${m.rank === k ? 'checked' : ''}><span><b>${k}</b> ${r.hint}, ${r.xp} XP</span></label>`).join('')}</div></fieldset>
-        ${done ? '<p class="small muted">Para cambiar la dificultad o el atributo, desmarca antes la misión.</p>' : ''}
+        ${done ? '<p class="small muted">Para cambiar la dificultad o el atributo, desmarca antes la misión.</p>' : m.load > 1 ? `<p class="small muted">Es la ${m.load}.ª vez que la haces hoy: dará el ${Render.repeatText(m.load)}.</p>` : ''}
         <div class="grid-2"><label class="field"><span>Categoría</span><select name="cat" id="f-cat">${Object.entries(CONFIG.CATS).map(([k, c]) => `<option value="${k}" ${m.cat === k ? 'selected' : ''}>${c.name}</option>`).join('')}</select></label>${Dialogs.statSelect(m.stat, done)}</div>
-        <fieldset><span class="legend">Horario</span><div class="chips">${Object.entries(CONFIG.BLOCKS).map(([k, n]) => `<label><input type="radio" name="block" value="${k}" ${m.block === k ? 'checked' : ''}><span>${n}</span></label>`).join('')}</div></fieldset>`,
+        <fieldset><span class="legend">Horario</span><div class="chips">${Object.entries(CONFIG.BLOCKS).map(([k, n]) => `<label><input type="radio" name="block" value="${k}" ${m.block === k ? 'checked' : ''}><span>${n}</span></label>`).join('')}</div></fieldset>
+        <label class="row" style="min-height:44px;flex-wrap:nowrap"><input type="checkbox" name="repeat" ${m.repeat ? 'checked' : ''} style="width:20px;height:20px;flex:none;accent-color:var(--accent)">Se puede repetir el mismo día</label>`,
       foot: `${isNew ? '' : '<button type="button" class="btn danger left" id="f-del">Eliminar</button>'}<button class="btn primary">${isNew ? 'Crear misión' : 'Guardar cambios'}</button>`,
       onSubmit(fd) {
         const title = fd.get('title').trim();
         if (!title) return Dialogs.invalid('title', 'Ponle un nombre a la misión.');
-        return onSave({ ...m, title, cat: fd.get('cat'), block: fd.get('block'), rank: fd.get('rank') || m.rank, stat: fd.get('stat') || m.stat });
+        return onSave({ ...m, title, repeat: fd.has('repeat'), cat: fd.get('cat'), block: fd.get('block'), rank: fd.get('rank') || m.rank, stat: fd.get('stat') || m.stat });
       },
     });
     $('#f-cat').onchange = e => { if (!done) $('#modal [name="stat"]').value = CONFIG.CATS[e.target.value].stat; };
@@ -1222,13 +1614,14 @@ const Dialogs = {
   templates() {
     Dialogs.open({
       title: 'Plantillas de rutina',
-      body: `<p class="muted small">Asigna días a una plantilla y se propondrá sola al cerrar la jornada anterior.</p>
+      body: `<p class="muted small">${state.settings.mode === 'custom' ? 'Asigna días a una plantilla y se propondrá sola al cerrar la jornada anterior.' : `Con el modo ${CONFIG.MODES[state.settings.mode].name}, cada día se propone «${esc((Engine.routine() || {}).name || '')}». Para usar los días de la semana, elige Mis plantillas en Ajustes.`}</p>
         <ul class="tpl-missions">${state.templates.map(t => `<li><span></span><div><b>${esc(t.name)}</b><div class="small muted">${plural(t.missions.length, 'misión', 'misiones')}${t.days.length ? ', ' + WEEK_ORDER.filter(d => t.days.includes(d)).map(d => WEEKDAYS[d].toLowerCase()).join(' ') : ''}</div></div><button type="button" class="btn" data-tpl="${esc(t.id)}">Editar</button></li>`).join('') || '<li>Aún no hay plantillas.</li>'}</ul>`,
       foot: `<button type="button" class="btn" id="t-day">Guardar el día actual</button><button type="button" class="btn primary" id="t-new">Nueva plantilla</button>`,
     });
-    const blank = missions => ({ id: uid(), name: '', days: [], missions });
+    const blank = missions => ({ id: uid(), name: '', mode: null, days: [], missions });
     $('#t-new').onclick = () => Dialogs.template(blank([]), true);
-    $('#t-day').onclick = () => Dialogs.template(blank(Engine.missionsFrom(state.day.missions)), true);
+    $('#t-day').onclick = () => Dialogs.template(blank(Engine.missionsFrom(
+      state.day.missions.filter((m, i, all) => !m.bonus && all.findIndex(x => !x.bonus && sameTitle(x.title, m.title)) === i))), true);   // sin repetidas
     document.querySelectorAll('#modal [data-tpl]').forEach(b => b.onclick = () => Dialogs.template(clone(state.templates.find(t => t.id === b.dataset.tpl)), false));
   },
   /** Edita un borrador (`t`); nada se aplica hasta guardar. */
@@ -1237,7 +1630,7 @@ const Dialogs = {
       title: isNew ? 'Nueva plantilla' : 'Editar plantilla',
       body: `<label class="field"><span>Nombre</span><input type="text" name="name" maxlength="60" value="${esc(t.name)}" placeholder="Día de entrenamiento"></label>
         <fieldset><span class="legend">Días de la semana</span><div class="chips">${WEEK_ORDER.map(d => `<label><input type="checkbox" name="days" value="${d}" ${t.days.includes(d) ? 'checked' : ''}><span>${WEEKDAYS[d]}</span></label>`).join('')}</div></fieldset>
-        <div class="section"><div class="row between"><h3>Misiones</h3><button type="button" class="btn" id="t-add">${icon('plus')}Añadir</button></div>
+        <div class="section"><div class="row between"><h3>Misiones</h3><div class="row"><button type="button" class="btn" id="t-cat">${icon('plus')}Catálogo</button><button type="button" class="btn" id="t-add">${icon('edit')}Escribir una</button></div></div>
         <ul class="tpl-missions">${t.missions.map(m => `<li><span class="rank ${m.rank}">${m.rank}</span><div>${esc(m.title)}<div class="small muted">${CONFIG.BLOCKS[m.block]}, ${CONFIG.CATS[m.cat].name.toLowerCase()}</div></div><button type="button" class="icon-btn" data-m="${esc(m.id)}" aria-label="Editar ${esc(m.title)}">${icon('edit')}</button></li>`).join('') || '<li class="muted">Sin misiones todavía.</li>'}</ul></div>`,
       foot: `${isNew ? '' : '<button type="button" class="btn danger left" id="f-del">Eliminar</button>'}<button class="btn primary">Guardar plantilla</button>`,
       onSubmit(fd) {
@@ -1246,36 +1639,49 @@ const Dialogs = {
         state.templates.forEach(o => { if (o.id !== t.id) o.days = o.days.filter(d => !t.days.includes(d)); });   // un día, una plantilla
         const i = state.templates.findIndex(o => o.id === t.id);
         if (i < 0) state.templates.push(t); else state.templates[i] = t;
-        commit(); toast('Plantilla guardada.');
+        // Si es la de una jornada preparada que aún no empieza, se actualiza con los cambios. La de hoy no se toca.
+        if (Engine.isFuture() && state.day.template === t.id) Engine.loadTemplate(t);
+        commit(); toast(Engine.isFuture() ? 'Plantilla guardada.' : 'Plantilla guardada. Se usará desde la próxima jornada.');
       },
     });
     const sync = fd => { t.name = fd.get('name').trim(); t.days = fd.getAll('days').map(Number); };
+    const inUse = () => !!t.mode && t.mode === state.settings.mode;
     const keep = () => sync(new FormData($('#modal form')));
     const back = () => Dialogs.template(t, isNew);
     const edit = (m, fresh) => { keep(); Dialogs.mission({ mission: m, isNew: fresh,
-      onSave: r => { const i = t.missions.findIndex(x => x.id === r.id); if (i < 0) t.missions.push(r); else t.missions[i] = r; back(); return false; },
+      onSave: r => { if (t.missions.some(x => x.id !== r.id && sameTitle(x.title, r.title))) return Dialogs.invalid('title', 'Esa misión ya está en la plantilla.');
+        const i = t.missions.findIndex(x => x.id === r.id); if (i < 0) t.missions.push(r); else t.missions[i] = r; back(); return false; },
       onDelete: () => { t.missions = t.missions.filter(x => x.id !== m.id); back(); },
       onClose: () => setTimeout(back) }); };     // cerrar la misión devuelve al borrador, no lo descarta
     $('#t-add').onclick = () => edit(blankMission(), true);
+    $('#t-cat').onclick = () => { keep(); Dialogs.catalog({
+      note: 'Toca + para añadirlas a la plantilla. Luego podrás editarlas.', canAdd: c => !t.missions.some(m => sameTitle(m.title, c.title)),
+      count: c => t.missions.filter(m => sameTitle(m.title, c.title)).length,
+      removable: c => t.missions.some(m => sameTitle(m.title, c.title)),
+      gain: c => Engine.preview(CONFIG.RANKS[c.rank].xp),
+      add: c => t.missions.push(Engine.fromCatalog(c.id)),
+      remove: c => { t.missions = t.missions.filter(m => !sameTitle(m.title, c.title)); },
+    }, () => setTimeout(back)); };
     document.querySelectorAll('#modal [data-m]').forEach(b => b.onclick = () => edit(t.missions.find(m => m.id === b.dataset.m), false));
     if (!isNew) $('#f-del').onclick = async () => {
-      if (!await Dialogs.confirm('¿Eliminar la plantilla?', `«${t.name}» dejará de estar disponible. Las misiones del día actual no cambian.`, 'Eliminar', true)) return;
+      if (!await Dialogs.confirm('¿Eliminar la plantilla?', `«${t.name}» dejará de estar disponible. Las misiones del día actual no cambian.${inUse() ? ' Es la rutina de tu modo actual, así que pasarás a «Mis plantillas».' : ''}`, 'Eliminar', true)) return;
+      if (inUse()) state.settings.mode = 'custom';
       state.templates = state.templates.filter(o => o.id !== t.id); Dialogs.close(); commit();
     };
   },
 
   /* ---- Cierre del día ---- */
   closeDay() {
-    const c = Engine.previewClose(), totals = Engine.dayTotals(), suggested = Engine.templateFor(c.next);
+    const c = Engine.previewClose(), totals = Engine.dayTotals(), suggested = Engine.nextTemplate(c.next);
     const result = c.neutral ? 'Sin misiones' : c.success ? 'Jornada superada' : 'Jornada fallida';
     Dialogs.open({
       title: 'Evaluar jornada',
       body: `<div><div class="verdict num">${c.neutral ? '–' : Math.floor(c.pct) + ' %'}</div><p class="muted">${result}${c.neutral || c.success ? '' : `. ${c.left === 1 ? 'Falta 1 misión' : `Faltan ${c.left} misiones`} para el ${CONFIG.SUCCESS_PCT} %`}</p></div>
-        <dl class="facts num" style="margin:0"><div><dt>Misiones</dt><dd>${c.done} de ${c.total}</dd></div><div><dt>Ganado en el día</dt><dd>${fmt(totals.xp)} XP, ${fmt(totals.gold)} oro</dd></div>
+        <dl class="facts num" style="margin:0"><div><dt>Misiones</dt><dd>${c.done} de ${c.total}</dd></div>${c.extra ? `<div><dt>Repeticiones</dt><dd>${c.extraDone} de ${c.extra}</dd></div>` : ''}<div><dt>Ganado en el día</dt><dd>${fmt(totals.xp)} XP, ${fmt(totals.gold)} oro</dd></div>
         <div><dt>Racha</dt><dd>${state.streak.current} → ${c.streak}${c.streak && Engine.multiplier(c.streak) > 1 ? ` (XP ${fmtMult(Engine.multiplier(c.streak))})` : ''}</dd></div>
         ${c.penalty ? `<div><dt>Penalización</dt><dd style="color:var(--danger)">−${c.penalty} oro</dd></div>` : ''}</dl>
         ${c.gap ? `<p class="small" style="color:var(--danger)">${c.gap === 1 ? 'Hay 1 día' : `Hay ${c.gap} días`} sin registrar desde entonces, así que la racha vuelve a 0.</p>` : ''}
-        <label class="field"><span>Misiones para el ${esc(longDate(c.next).toLowerCase())}</span><select name="tpl"><option value="">Repetir las misiones de este día</option>${state.templates.map(t => `<option value="${esc(t.id)}" ${suggested && suggested.id === t.id ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></label>`,
+        <label class="field"><span>Misiones para el ${esc(longDate(c.next).toLowerCase())}</span><select name="tpl"><option value="">Repetir las misiones de este día${c.extra ? ' (una vez cada una)' : ''}</option>${state.templates.map(t => `<option value="${esc(t.id)}" ${suggested && suggested.id === t.id ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></label>`,
       foot: `<button type="button" class="btn quiet" data-action="close-modal">Seguir jugando</button><button class="btn primary">Cerrar día</button>`,
       onSubmit(fd) {
         const before = Engine.multiplier(), r = Engine.closeDay(fd.get('tpl') || null), after = Engine.multiplier();
@@ -1302,17 +1708,29 @@ const Dialogs = {
       title: 'Ajustes',
       body: `<label class="field"><span>Nombre del jugador</span><input type="text" name="name" maxlength="30" value="${esc(state.player.name)}"></label>
         <label class="row" style="min-height:44px"><input type="checkbox" name="sound" ${state.settings.sound ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--accent)">Sonidos al completar misiones</label>
+        ${Dialogs.modeFields(state.settings)}
+        <p class="small muted">Cada modo guarda su propia plantilla, que puedes editar. Cambiar de modo no borra nada y se aplica desde la próxima jornada.</p>
+        <fieldset><span class="legend">Recompensa al repetir el mismo día</span><p class="small muted">Para el registro rápido y las misiones marcadas como repetibles.</p>${Dialogs.options('repeat', state.settings.repeat, Object.entries(CONFIG.REPEAT_MODES).map(([k, r]) => [k, r.name, r.hint]))}</fieldset>
         <div class="section"><h3>Copia de seguridad</h3><p class="small muted">Tu progreso vive solo en este navegador. Exporta una copia de vez en cuando o para pasarlo a otro dispositivo.</p>
           <div class="row"><button type="button" class="btn" data-action="export" data-id="json">Exportar .json</button><button type="button" class="btn" data-action="export" data-id="txt">Exportar .txt</button><button type="button" class="btn" data-action="import">Importar copia</button></div></div>
         <div class="section"><h3>Partida</h3><div class="row"><button type="button" class="btn danger" data-action="start-fresh">Reiniciar progreso</button><button type="button" class="btn danger" data-action="load-demo">Cargar partida de ejemplo</button></div></div>`,
       foot: '<button class="btn primary">Guardar ajustes</button>',
-      onSubmit(fd) { state.player.name = fd.get('name').trim() || 'Jugador'; state.settings.sound = fd.has('sound'); commit(); },
+      onSubmit(fd) {
+        const before = state.settings.mode, { name, mode, ...rest } = Object.fromEntries(fd);
+        state.player.name = name.trim() || 'Jugador';
+        state.settings = Store.settings({ ...state.settings, ...rest, sound: fd.has('sound') });
+        if (mode === before) return commit();
+        const now = Engine.setMode(mode);
+        commit(); scrollTo({ top: 0 });
+        toast(`Dificultad: ${CONFIG.MODES[mode].name}. ${now ? 'Tablero actualizado.' : 'Empieza en la próxima jornada.'}`);
+      },
     });
+    Dialogs.bindMode();
   },
 };
 const blankMission = (cat = 'habits') => {
   const h = new Date().getHours();
-  return { id: uid(), title: '', rank: cat === 'meals' ? 'C' : 'E', cat, stat: CONFIG.CATS[cat].stat, block: h < 12 ? 'morning' : h < 19 ? 'afternoon' : 'night', reward: null };
+  return { id: uid(), title: '', rank: cat === 'meals' ? 'C' : 'E', cat, stat: CONFIG.CATS[cat].stat, block: h < 12 ? 'morning' : h < 19 ? 'afternoon' : 'night', reward: null, load: 1, tpl: false, bonus: false, repeat: false };
 };
 
 /* ============================================================================
@@ -1354,13 +1772,49 @@ const Actions = {
     rewardAction(el, () => { const r = Engine.toggleMission(id); if (r && r.reward) ui.justDone = id; return r; });
   },
   'add-mission'(_, el) {
-    Dialogs.mission({ mission: blankMission(el.dataset.cat), isNew: true, onSave: m => { state.day.missions.push(m); commit(); } });
+    Dialogs.mission({ mission: blankMission(el.dataset.cat), isNew: true, onSave: m => { if (!Engine.addMission(m)) return Dialogs.invalid('title', 'Esa misión ya está hoy y no es repetible.'); commit(); } });
   },
+  catalog() {
+    const pending = c => state.day.missions.filter(m => !m.bonus && !m.reward && sameTitle(m.title, c.title)).pop();
+    Dialogs.catalog({
+      note: 'Toca + para añadirlas al día. Solo algunas se pueden repetir.', canAdd: Engine.canAdd,
+      count: c => state.day.missions.filter(m => !m.bonus && sameTitle(m.title, c.title)).length,
+      removable: c => !!pending(c),
+      gain: c => Engine.preview(CONFIG.RANKS[c.rank].xp, Engine.canAdd(c) ? Engine.loadFor(c.title) : 1),
+      add: c => { Engine.addMission(c); commit(); },
+      remove: c => { Engine.removeMission(pending(c).id); commit(); },
+    });
+  },
+  'complete-group'(key, el) {
+    if (notStarted()) return;
+    const field = el.dataset.by || ui.groupBy;
+    const r = rewardAction(el, () => Engine.completeMany(state.day.missions.filter(m => !m.bonus && m[field] === key).map(m => m.id)));
+    if (r) toast(`${r.done.length} misiones completadas: +${fmt(r.reward.xp)} XP, +${fmt(r.reward.gold)} oro.`, { label: 'Deshacer', run() { if (!Engine.uncompleteMany(r.done)) return toast(GOLD_SPENT); commit(); } });
+  },
+  'repeat-mission'(id) {
+    const m = state.day.missions.find(x => x.id === id);
+    if (!m || notStarted() || !Engine.canRepeat(m)) return;
+    const copy = Engine.addMission(m); commit();
+    toast(`${copy.load}.ª vez: dará el ${Render.repeatText(copy.load)}.`, { label: 'Deshacer', run() { Engine.dropPending([copy.id]); commit(); } });
+  },
+  'quick-log'(id, el) { if (!notStarted()) rewardAction(el, () => Engine.quickLog(id)); },
+  'quick-undo'(id) { if (!Engine.quickUndo(id)) return toast(GOLD_SPENT); commit(); },
+
+  'ascend-add'(ids) {
+    const list = ids.split(','), undo = Engine.ascendAdd(list);
+    commit();
+    toast(list.length === 1 ? 'Hábito añadido a tu rutina.' : `${list.length} hábitos añadidos a tu rutina.`, { label: 'Deshacer', run() { Engine.ascendUndo(undo); commit(); } });
+  },
+  'ascend-shuffle'(ids) { Engine.ascendShuffle(ids.split(',')); commit(); },
+  'ascend-postpone'() { const some = state.ascend.taken; Engine.ascendPostpone(); commit(); toast(some ? 'Hecho. Te avisaré en la próxima subida.' : 'Aplazado. Te lo recuerdo mañana.'); },
   'edit-mission'(id) {
     const m = state.day.missions.find(x => x.id === id);
     if (!m) return;
     Dialogs.mission({ mission: m, isNew: false,
-      onSave: r => { Object.assign(m, r); commit(); },
+      onSave: r => {
+        if (!sameTitle(r.title, m.title) && Engine.loadFor(r.title) > 1) return Dialogs.invalid('title', 'Ya hay otra misión con ese nombre hoy.');
+        Object.assign(m, r); commit();
+      },
       onDelete: () => {
         const done = !!m.reward;
         if (!Engine.removeMission(id)) return toast(GOLD_SPENT);
@@ -1368,21 +1822,20 @@ const Actions = {
       } });
   },
   'add-meals'() {
-    [['Desayuno', 'C', 'morning'], ['Almuerzo', 'C', 'afternoon'], ['Merienda', 'C', 'afternoon'], ['Cena', 'C', 'night'], ['Suplementos y agua', 'E', 'night']]
-      .forEach(([title, rank, block]) => state.day.missions.push({ ...blankMission('meals'), title, rank, block }));
+    ['breakfast', 'lunch', 'snack', 'dinner', 'supps', 'water'].forEach(id => Engine.addMission(CATALOG.find(c => c.id === id)));
     commit();
   },
 
   templates() { Dialogs.templates(); },
   'apply-template'(id) {
-    const t = state.templates.find(x => x.id === id), prev = clone(state.day.missions);
+    const t = state.templates.find(x => x.id === id);
     if (!t) return;
-    Engine.applyTemplate(t); commit();
-    const rewards = JSON.stringify(state.day.missions.map(m => m.reward)), date = state.day.date;
-    toast(`Plantilla «${t.name}» cargada.`, { label: 'Deshacer', run() {
-      if (state.day.date !== date || JSON.stringify(state.day.missions.map(m => m.reward)) !== rewards) return toast('Ya hay cambios posteriores; no se puede deshacer.');
-      state.day.missions = prev; commit();
-    } });
+    if (!t.missions.length) return toast('Esa plantilla no tiene misiones. Añádelas en Gestionar.');
+    const now = Engine.canLoad(), next = now ? state.day.date : Engine.previewClose().next;
+    if ((now ? Engine.loaded() : (Engine.nextTemplate(next) || {}).id) === id) return toast(`«${t.name}» ya está elegida para ese día.`);
+    if (now) Engine.loadTemplate(t); else state.plan = id;
+    commit();
+    toast(now ? `«${t.name}» cargada.` : `«${t.name}» elegida para el ${longDate(next).toLowerCase()}.`);
   },
 
   'close-day'() { if (!notStarted()) Dialogs.closeDay(); },
@@ -1411,10 +1864,7 @@ const Actions = {
     toast(`Canjeado: ${e.name}. Disfrútalo.`, { label: 'Deshacer', run() { Engine.undoRedeem(e.id); commit(); } });
   },
 
-  async 'start-fresh'() {
-    if (!await Dialogs.confirm(state.demo ? '¿Empezar tu partida?' : '¿Reiniciar el progreso?', 'Nivel, atributos, oro, racha e historial vuelven a cero. Se conservan tus plantillas, jefes y recompensas.', state.demo ? 'Empezar' : 'Reiniciar', !state.demo)) return;
-    state = Store.fresh(state); ui.tab = 'missions'; ui.heatSel = null; Dialogs.close(); commit(); scrollTo({ top: 0 });
-  },
+  'start-fresh'() { Dialogs.newGame(); },
   async 'load-demo'() {
     if (!await Dialogs.confirm('¿Cargar la partida de ejemplo?', 'Sustituye todo lo que tienes ahora, incluidas plantillas y recompensas. Exporta antes una copia si quieres conservarlo.', 'Sustituir todo', true)) return;
     state = Store.demo(); ui.heatSel = null; Dialogs.close(); commit();
