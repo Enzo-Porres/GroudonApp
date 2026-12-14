@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#0b0f16</color>
+    <color name="surface">#121722</color>
+    <color name="track">#232c3e</color>
+    <color name="accent">#6fd0fb</color>
+    <color name="text">#eaf0f9</color>
+    <color name="text2">#a7b3c8</color>
+    <string name="widget_desc">Misiones cumplidas, racha y lo siguiente de hoy</string>
+    <style name="App" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:colorPrimaryDark">@color/bg</item>
+        <item name="android:navigationBarColor">@color/surface</item>
+        <item name="android:colorAccent">@color/accent</item>
+    </style>
+</resources>

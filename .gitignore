@@ -1,0 +1,4 @@
+# Clave con la que se firma la app de Android: privada, no subir nunca.
+android/groudon.keystore
+android/keystore.pass
+android/build/

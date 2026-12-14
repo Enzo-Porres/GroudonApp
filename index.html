@@ -111,7 +111,7 @@ svg.i { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor;
 /* Formularios */
 .field { display: grid; gap: 6px; }
 .field > span, .legend { font-size: .875rem; font-weight: 600; color: var(--text-2); }
-input[type=text], input[type=number], select, textarea {
+input[type=text], input[type=number], input[type=time], select, textarea {
   width: 100%; min-height: 44px; padding: 9px 12px;
   background: var(--bg); border: 1px solid var(--line-strong); border-radius: var(--radius);
 }
@@ -243,7 +243,7 @@ main { min-width: 0; display: grid; gap: 24px; }
 .picks .meta span { display: inline-flex; align-items: center; }
 .picks .gain { white-space: nowrap; }
 .picks .icon-btn { color: var(--accent); border: 1px solid var(--line-strong); }
-.mode-link { justify-self: start; min-height: 32px; font-size: .875rem; color: var(--text-2); text-align: left; }
+.mode-link { display: block; min-height: 32px; font-size: .875rem; color: var(--text-2); text-align: left; }
 .mode-link u { color: var(--accent); text-underline-offset: 3px; }
 
 /* Opciones con explicación */
@@ -448,7 +448,8 @@ dialog[open] { animation: rise .2s ease-out; }
    5. RENDER      Estado -> HTML
    6. DIÁLOGOS    Formularios y ventanas
    7. ACCIONES    Eventos del usuario -> Engine -> guardar -> render
-   8. PWA         Manifest, iconos y arranque
+   8. AVISOS      Recordatorios, ánimo, widget de Android y calendario
+   9. PWA         Manifest, iconos y arranque
    ========================================================================== */
 
 /* ============================================================================
@@ -514,7 +515,35 @@ const CONFIG = {
     ascend:  { name: 'Ascendente', routine: 'Rutina ascendente', hint: 'Empieza con poco y te propone hábitos nuevos cada pocos días', pack: ['bed', 'water', 'read'] },
   },
   ASCEND: { every: 4, amount: 2, maxEvery: 30, maxAmount: 5 },
+
+  /* Avisos. Las horas son las de cada bloque; una misión puede tener la suya propia. */
+  REMIND: {
+    times: { morning: '08:00', afternoon: '14:00', night: '20:00' },
+    leads: [0, 5, 10, 15, 30, 60],       // minutos de anticipación
+    lead: 10,
+    days: 14,                            // días que se dejan programados sin abrir la app
+  },
+  MOTIVATE: { off: 'No enviar', some: 'De vez en cuando', daily: 'Todos los días' },
+  ANDROID_APK: 'groudon.apk',
 };
+
+/** Mensajes de ánimo. No dependen del progreso, porque se programan con días de antelación. */
+const CHEERS = [
+  'La constancia gana a la motivación. Haz la primera misión y lo demás viene solo.',
+  'No hace falta un día perfecto, hace falta un día más.',
+  'Cinco minutos también cuentan. Empieza por lo más fácil.',
+  'Cada misión de hoy es experiencia que mañana ya tienes.',
+  'El nivel que quieres se construye con días normales como este.',
+  'Si ayer no salió, hoy vuelve a empezar. El progreso no se borra.',
+  'Elige una misión, solo una, y hazla ahora.',
+  'Tu yo de dentro de un mes te agradecerá lo de hoy.',
+  'Los grandes jefes caen golpe a golpe.',
+  'Descansar bien también es entrenar. Cuida tu Vitalidad.',
+  'Lo difícil es empezar. Ya sabes hacerlo, lo has hecho otras veces.',
+  'Haz hoy lo que sueles dejar para mañana y mira cómo cambia el día.',
+  'Poco y seguido llega más lejos que mucho y una vez.',
+  'Un hábito pequeño que cumples vale más que uno enorme que no.',
+];
 
 /** Catálogo de misiones listas para añadir. Sin atributo propio, usan el de su categoría. */
 const CATALOG = [
@@ -612,7 +641,9 @@ const ui = {                     // estado de interfaz, no se guarda
 };
 
 const emptyStats = () => ({ STR: 0, VIT: 0, INT: 0, DIS: 0 });
-const defaultSettings = () => ({ sound: false, repeat: 'decay', mode: 'custom', ascendEvery: CONFIG.ASCEND.every, ascendAmount: CONFIG.ASCEND.amount });
+const defaultSettings = () => ({ sound: false, repeat: 'decay', mode: 'custom', ascendEvery: CONFIG.ASCEND.every, ascendAmount: CONFIG.ASCEND.amount,
+  remind: false, remindLead: CONFIG.REMIND.lead, motivate: 'off', ...Object.fromEntries(Object.entries(CONFIG.REMIND.times).map(([k, t]) => ['time_' + k, t])) });
+const isTime = v => typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
 /** Ronda del modo Ascendente: última subida, añadidas en la ronda actual, sugerencias descartadas y aplazamiento. */
 const newAscend = (last = todayKey(), skip = []) => ({ last, taken: 0, skip, snooze: null });
 const newDay = (date, missions = [], template = null) => ({ date, template, missions, training: null, trainingDraft: '', bossXp: emptyStats() });
@@ -656,7 +687,7 @@ const Store = {
       const bonus = v.bonus === true && !!v.reward && QUICK.some(q => q.title === v.title);
       return { load: clamp(num(v.load, 1), 1, 999), tpl: !bonus && v.tpl !== false, bonus,
         repeat: typeof v.repeat === 'boolean' ? v.repeat : CATALOG.some(c => c.repeat && sameTitle(c.title, str(v.title))), id: id(v.id), title: str(v.title, 'Misión') || 'Misión', rank: pick(v.rank, CONFIG.RANKS, 'E'), cat,
-        stat: pick(v.stat, CONFIG.STATS, CONFIG.CATS[cat].stat), block: pick(v.block, CONFIG.BLOCKS, 'morning'), reward: reward(v.reward) };
+        stat: pick(v.stat, CONFIG.STATS, CONFIG.CATS[cat].stat), block: pick(v.block, CONFIG.BLOCKS, 'morning'), reward: reward(v.reward), time: isTime(v.time) ? v.time : null };
     };
     const training = v => v && typeof v === 'object'
       ? { status: v.status === 'done' ? 'done' : 'missed', type: str(v.type, 'Fuerza', 30), notes: str(v.notes, '', 1000), reward: reward(v.reward) } : null;
@@ -712,6 +743,10 @@ const Store = {
       mode: has(CONFIG.MODES, v.mode) ? v.mode : d.mode,
       ascendEvery: int(v.ascendEvery, CONFIG.ASCEND.maxEvery, d.ascendEvery),
       ascendAmount: int(v.ascendAmount, CONFIG.ASCEND.maxAmount, d.ascendAmount),
+      remind: !!v.remind,
+      remindLead: CONFIG.REMIND.leads.includes(+v.remindLead) && v.remindLead !== null ? +v.remindLead : d.remindLead,
+      motivate: has(CONFIG.MOTIVATE, v.motivate) ? v.motivate : d.motivate,
+      ...Object.fromEntries(Object.keys(CONFIG.BLOCKS).map(b => ['time_' + b, isTime(v['time_' + b]) ? v['time_' + b] : d['time_' + b]])),
     };
   },
 
@@ -1135,6 +1170,72 @@ const Engine = {
     state.undoClose = null;
   },
 
+  /* ---- Avisos ---- */
+  /** Misiones pendientes que habrá en una fecha: las del tablero si es su jornada, o las de la plantilla que toque. */
+  missionsOn(date) {
+    if (date === state.day.date) return state.day.missions.filter(m => !m.bonus && !m.reward);
+    if (date < state.day.date) return [];                              // esa jornada ya se cerró
+    const next = date === addDays(state.day.date, 1) ? Engine.nextTemplate(date) : Engine.templateFor(date);
+    return next ? next.missions : Engine.baseMissions(state.day);
+  },
+  /** Avisos de un día: uno por misión con hora propia y un resumen por bloque con las demás. at = 'HH:MM' sin anticipación. */
+  remindersOn(date, missions = Engine.missionsOn(date)) {
+    const groups = {}, out = [];
+    missions.forEach(m => { if (m.time) out.push({ key: m.time + m.title, at: m.time, title: m.title, text: `Empieza a las ${m.time}.` }); else (groups[m.block] = groups[m.block] || []).push(m.title); });
+    const names = { morning: 'Esta mañana', afternoon: 'Esta tarde', night: 'Esta noche' };
+    Object.entries(groups).forEach(([b, list]) => {
+      const rest = list.length - 3;
+      out.push({ key: b, at: state.settings['time_' + b], title: `${names[b]}: ${plural(list.length, 'misión', 'misiones')}`,
+        text: list.slice(0, 3).join(', ') + (rest > 0 ? ` y ${rest} más` : '') + '.' });
+    });
+    return out;
+  },
+  /** Mensaje de ánimo de una fecha, o null. Día, hora y texto salen de la propia fecha, así que no cambian al recalcular. */
+  cheerOn(date) {
+    const n = diffDays('2024-01-01', date), hash = k => { let x = Math.imul(n + k * 7919, 2654435761) >>> 0; x ^= x >>> 15; return Math.imul(x, 2246822519) >>> 8; };
+    if (state.settings.motivate === 'off' || (state.settings.motivate === 'some' && hash(1) % 7 > 2)) return null;
+    const pad = v => String(v).padStart(2, '0');
+    return { key: 'cheer', at: `${pad(10 + hash(2) % 10)}:${pad(hash(3) % 60)}`, title: 'Groudon', text: CHEERS[n % CHEERS.length], cheer: true };
+  },
+  /** Todos los avisos de los próximos días, en orden. at en milisegundos. */
+  schedule(now = Date.now(), days = CONFIG.REMIND.days) {
+    const out = [], today = todayKey(), lead = state.settings.remindLead * 60000;
+    for (let i = 0; i <= days; i++) {
+      const date = addDays(today, i), at = t => new Date(`${date}T${t}:00`).getTime();
+      if (state.settings.remind) Engine.remindersOn(date).forEach(r => out.push({ ...r, id: date + ' ' + r.key, at: at(r.at) - lead }));
+      const c = Engine.cheerOn(date);
+      if (c) out.push({ ...c, id: date + ' cheer', at: at(c.at) });
+    }
+    return out.filter(r => r.at > now).sort((a, b) => a.at - b.at);
+  },
+  /** Resumen para el widget y el icono. */
+  summary() {
+    const p = Engine.progress(), lv = Engine.levelInfo(state.player.xp);
+    return { date: state.day.date, done: p.done, total: p.total, pct: Math.floor(p.pct), left: p.left, success: p.success, goal: CONFIG.SUCCESS_PCT,
+      streak: state.streak.current, level: lv.level, title: Engine.titleFor(lv.level),
+      next: Engine.counted().filter(m => !m.reward).sort((a, b) => Object.keys(CONFIG.BLOCKS).indexOf(a.block) - Object.keys(CONFIG.BLOCKS).indexOf(b.block)).slice(0, 3).map(m => m.title) };
+  },
+  /** Recordatorios semanales en formato iCalendar, para teléfonos donde la app no puede avisar cerrada. */
+  calendar() {
+    const events = new Map(), start = addDays(todayKey(), 1), codes = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'], lead = state.settings.remindLead;
+    const text = v => v.replace(/([\\;,])/g, '\\$1').replace(/\r?\n/g, '\\n');
+    const stamp = new Date().toISOString().replace(/[-:]|\.\d+/g, ''), local = (d, t) => d.replace(/-/g, '') + 'T' + t.replace(':', '') + '00';
+    const fold = line => { const out = []; let cur = '', size = 0; for (const ch of line) { const b = new TextEncoder().encode(ch).length; if (size + b > 73) { out.push(cur); cur = ' '; size = 1; } cur += ch; size += b; } return out.concat(cur).join('\r\n'); };
+    for (let i = 0; i < 7; i++) {                                      // una semana tipo; los días iguales comparten evento
+      const date = addDays(start, i), tpl = Engine.templateFor(date);
+      Engine.remindersOn(date, tpl ? tpl.missions : Engine.baseMissions(state.day)).forEach(r => {
+        const k = [r.key, r.at, r.title, r.text].join('|'), e = events.get(k) || { ...r, date, days: [] };
+        e.days.push(codes[toDate(date).getDay()]); events.set(k, e);
+      });
+    }
+    const list = [...events.values()].map((e, i) => ({ ...e, uid: 'r' + i, alarm: lead, rule: 'RRULE:FREQ=WEEKLY;BYDAY=' + e.days.join(',') }));
+    for (let i = 0; i < 28; i++) { const c = Engine.cheerOn(addDays(start, i)); if (c) list.push({ ...c, date: addDays(start, i), uid: 'c' + i, alarm: 0 }); }
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Groudon//ES', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Groudon'];
+    list.forEach(e => lines.push('BEGIN:VEVENT', `UID:groudon-${stamp}-${e.uid}@groudon`, 'DTSTAMP:' + stamp, 'DTSTART:' + local(e.date, e.at), 'DURATION:PT10M', ...(e.rule ? [e.rule] : []),
+      'SUMMARY:' + text(e.title), 'DESCRIPTION:' + text(e.text), 'TRANSP:TRANSPARENT', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + text(e.title), `TRIGGER:-PT${e.alarm}M`, 'END:VALARM', 'END:VEVENT'));
+    return { count: list.length, ics: lines.concat('END:VCALENDAR').map(fold).join('\r\n') + '\r\n' };
+  },
+
   /* ---- Tienda ---- */
   redeem(id) {
     const r = state.rewards.find(x => x.id === id);
@@ -1235,7 +1336,7 @@ const Render = {
       <button class="mission-main" role="checkbox" aria-checked="${!!m.reward}" data-action="toggle-mission" data-id="${esc(m.id)}">
         <span class="check">${icon('check')}</span>
         <span class="rank ${m.rank}" title="${CONFIG.RANKS[m.rank].name}">${m.rank}</span>
-        <span><span class="title">${esc(m.title)}</span><span class="meta">${statTag(m.stat)}<span>${showBlock ? CONFIG.BLOCKS[m.block] : CONFIG.CATS[m.cat].name}</span>${m.load > 1 ? `<span class="rep">${m.load}.ª vez${m.reward ? '' : `, ${Math.round(Engine.repeatFactor(m.load).xp * 100)} %`}</span>` : ''}</span></span>
+        <span><span class="title">${esc(m.title)}</span><span class="meta">${statTag(m.stat)}<span>${showBlock ? CONFIG.BLOCKS[m.block] : CONFIG.CATS[m.cat].name}${m.time ? ', ' + m.time : ''}</span>${m.load > 1 ? `<span class="rep">${m.load}.ª vez${m.reward ? '' : `, ${Math.round(Engine.repeatFactor(m.load).xp * 100)} %`}</span>` : ''}</span></span>
         ${Render.gain(r)}
       </button>
       ${Engine.canRepeat(m) ? `<button class="icon-btn" style="color:var(--accent)" data-action="repeat-mission" data-id="${esc(m.id)}" data-tip="Hacerla otra vez" aria-label="Repetir ${esc(m.title)}">${icon('repeat')}</button>` : ''}<button class="icon-btn" data-action="edit-mission" data-id="${esc(m.id)}" aria-label="Editar ${esc(m.title)}">${icon('edit')}</button>
@@ -1274,7 +1375,7 @@ const Render = {
   modeLine() {
     const a = Engine.ascendInfo(), m = CONFIG.MODES[state.settings.mode];
     const next = !a ? '' : !a.picks.length ? ', catálogo completo' : a.wait ? `, próxima subida en ${plural(a.wait, 'día', 'días')}` : '';
-    return `<button class="mode-link" data-action="settings">${state.settings.mode === 'custom' ? 'Rutina: mis plantillas' : 'Modo ' + m.name}${next}. <u>Cambiar</u></button>`;
+    return `<button class="mode-link" data-action="settings">${state.settings.mode === 'custom' ? 'Rutina: mis plantillas' : 'Modo ' + m.name}${next}. <u>Cambiar</u></button><button class="mode-link" data-action="reminders">${Notifier.summary()} <u>${state.settings.remind || state.settings.motivate !== 'off' ? 'Ajustar' : 'Activar'}</u></button>`;
   },
 
   boss(b) {
@@ -1559,14 +1660,21 @@ const Dialogs = {
         ${done ? '<p class="small muted">Para cambiar la dificultad o el atributo, desmarca antes la misión.</p>' : m.load > 1 ? `<p class="small muted">Es la ${m.load}.ª vez que la haces hoy: dará el ${Render.repeatText(m.load)}.</p>` : ''}
         <div class="grid-2"><label class="field"><span>Categoría</span><select name="cat" id="f-cat">${Object.entries(CONFIG.CATS).map(([k, c]) => `<option value="${k}" ${m.cat === k ? 'selected' : ''}>${c.name}</option>`).join('')}</select></label>${Dialogs.statSelect(m.stat, done)}</div>
         <fieldset><span class="legend">Horario</span><div class="chips">${Object.entries(CONFIG.BLOCKS).map(([k, n]) => `<label><input type="radio" name="block" value="${k}" ${m.block === k ? 'checked' : ''}><span>${n}</span></label>`).join('')}</div></fieldset>
+        <label class="field"><span>Hora exacta (opcional)</span><input type="time" name="time" value="${m.time || ''}"></label>
+        <p class="small muted" style="margin-top:-12px">Con hora tendrá su propio aviso. Sin ella, va en el resumen de su horario.</p>
         <label class="row" style="min-height:44px;flex-wrap:nowrap"><input type="checkbox" name="repeat" ${m.repeat ? 'checked' : ''} style="width:20px;height:20px;flex:none;accent-color:var(--accent)">Se puede repetir el mismo día</label>`,
       foot: `${isNew ? '' : '<button type="button" class="btn danger left" id="f-del">Eliminar</button>'}<button class="btn primary">${isNew ? 'Crear misión' : 'Guardar cambios'}</button>`,
       onSubmit(fd) {
         const title = fd.get('title').trim();
         if (!title) return Dialogs.invalid('title', 'Ponle un nombre a la misión.');
-        return onSave({ ...m, title, repeat: fd.has('repeat'), cat: fd.get('cat'), block: fd.get('block'), rank: fd.get('rank') || m.rank, stat: fd.get('stat') || m.stat });
+        return onSave({ ...m, title, repeat: fd.has('repeat'), time: isTime(fd.get('time')) ? fd.get('time') : null, cat: fd.get('cat'), block: fd.get('block'), rank: fd.get('rank') || m.rank, stat: fd.get('stat') || m.stat });
       },
     });
+    $('#modal [name="time"]').onchange = e => {                        // la hora decide el horario
+      if (!isTime(e.target.value)) return;
+      const h = +e.target.value.slice(0, 2);
+      $(`#modal [name="block"][value="${h < 12 ? 'morning' : h < 19 ? 'afternoon' : 'night'}"]`).checked = true;
+    };
     $('#f-cat').onchange = e => { if (!done) $('#modal [name="stat"]').value = CONFIG.CATS[e.target.value].stat; };
     if (!isNew) $('#f-del').onclick = onDelete;
   },
@@ -1703,11 +1811,43 @@ const Dialogs = {
     d.showModal();
   },
 
+  reminders() {
+    const v = state.settings, opt = (list, cur) => list.map(([k, t]) => `<option value="${k}" ${String(k) === String(cur) ? 'selected' : ''}>${t}</option>`).join('');
+    const check = (name, text) => `<label class="row" style="min-height:44px;flex-wrap:nowrap"><input type="checkbox" name="${name}" ${v[name] ? 'checked' : ''} style="width:20px;height:20px;flex:none;accent-color:var(--accent)">${text}</label>`;
+    const where = { android: 'Llegan aunque Groudon esté cerrada.', ios: 'En iPhone, Groudon solo puede avisar mientras está abierta. Para recibirlos siempre, pásalos al Calendario con el botón de abajo.',
+      androidWeb: 'En el navegador solo llegan mientras Groudon está abierta. Para recibirlos siempre y tener el widget, instala la versión de Android.', web: 'Aquí solo llegan mientras Groudon está abierta en una pestaña.' }[Notifier.platform()];
+    Dialogs.open({
+      title: 'Avisos y widget',
+      body: `<p class="notice small">${where}</p>
+        <div class="section">${check('remind', 'Avisarme de mis misiones')}
+        <label class="field"><span>Con cuánta anticipación</span><select name="remindLead">${opt(CONFIG.REMIND.leads.map(n => [n, n === 0 ? 'A la hora exacta' : n === 60 ? '1 hora antes' : n + ' minutos antes']), v.remindLead)}</select></label>
+        <div class="grid-2" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">${Object.entries(CONFIG.BLOCKS).map(([b, n]) => `<label class="field"><span>${n}</span><input type="time" name="time_${b}" value="${v['time_' + b]}" required></label>`).join('')}</div>
+        <p class="small muted">A esas horas empieza cada bloque y recibes un resumen de lo pendiente. Para un aviso propio, edita la misión y ponle hora.</p></div>
+        <label class="field"><span>Mensajes de ánimo</span><select name="motivate">${opt(Object.entries(CONFIG.MOTIVATE), v.motivate)}</select></label>
+        <div class="section"><h3>Widget y calendario</h3>
+          ${Notifier.platform() === 'android' ? '<p class="small muted">El widget muestra el progreso de hoy en tu pantalla de inicio.</p><div><button type="button" class="btn" data-action="pin-widget">Añadir widget</button></div>'
+            : Notifier.platform() === 'ios' ? '<p class="small muted">Apple no permite widgets a las apps web. Con los avisos activos, el icono de Groudon muestra cuántas misiones te faltan.</p>'
+            : `<p class="small muted">El widget de pantalla de inicio está en la versión de Android. Para llevar tu partida, usa Exportar aquí e Importar allí.</p><div><a class="btn" style="text-decoration:none;color:inherit" href="${CONFIG.ANDROID_APK}">Descargar para Android</a></div>`}
+          ${Notifier.platform() === 'android' ? '' : '<p class="small muted">El calendario avisa con la app cerrada, pero no sabe qué has completado. Si cambias tu rutina, borra los eventos anteriores y vuelve a exportarlo.</p><div><button type="button" class="btn" data-action="calendar">Pasar avisos al calendario</button></div>'}
+        </div>`,
+      foot: '<button type="button" class="btn left" data-action="test-notification">Probar aviso</button><button class="btn primary">Guardar avisos</button>',
+      onSubmit(fd) {
+        Dialogs.readReminders(fd);
+        commit();
+        if (!v.remind && v.motivate === 'off' && !state.settings.remind && state.settings.motivate === 'off') return;
+        if (!state.settings.remind && state.settings.motivate === 'off') return toast('Avisos desactivados.');
+        Notifier.allow().then(ok => { Notifier.sync(); toast(ok ? 'Avisos activados.' : 'Guardado, pero faltan los permisos: permite las notificaciones de Groudon en los ajustes del dispositivo.'); });
+      },
+    });
+  },
+  readReminders(fd) { state.settings = Store.settings({ ...state.settings, ...Object.fromEntries(fd), remind: fd.has('remind') }); },
+
   settings() {
     Dialogs.open({
       title: 'Ajustes',
       body: `<label class="field"><span>Nombre del jugador</span><input type="text" name="name" maxlength="30" value="${esc(state.player.name)}"></label>
         <label class="row" style="min-height:44px"><input type="checkbox" name="sound" ${state.settings.sound ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--accent)">Sonidos al completar misiones</label>
+        <div class="row between"><div><b>Avisos y widget</b><p class="small muted">${Notifier.summary()}</p></div><button type="button" class="btn" data-action="reminders">Configurar</button></div>
         ${Dialogs.modeFields(state.settings)}
         <p class="small muted">Cada modo guarda su propia plantilla, que puedes editar. Cambiar de modo no borra nada y se aplica desde la próxima jornada.</p>
         <fieldset><span class="legend">Recompensa al repetir el mismo día</span><p class="small muted">Para el registro rápido y las misiones marcadas como repetibles.</p>${Dialogs.options('repeat', state.settings.repeat, Object.entries(CONFIG.REPEAT_MODES).map(([k, r]) => [k, r.name, r.hint]))}</fieldset>
@@ -1730,14 +1870,14 @@ const Dialogs = {
 };
 const blankMission = (cat = 'habits') => {
   const h = new Date().getHours();
-  return { id: uid(), title: '', rank: cat === 'meals' ? 'C' : 'E', cat, stat: CONFIG.CATS[cat].stat, block: h < 12 ? 'morning' : h < 19 ? 'afternoon' : 'night', reward: null, load: 1, tpl: false, bonus: false, repeat: false };
+  return { id: uid(), title: '', rank: cat === 'meals' ? 'C' : 'E', cat, stat: CONFIG.CATS[cat].stat, block: h < 12 ? 'morning' : h < 19 ? 'afternoon' : 'night', reward: null, load: 1, tpl: false, bonus: false, repeat: false, time: null };
 };
 
 /* ============================================================================
    7. ACCIONES
    ========================================================================== */
 /** Guarda y redibuja. Todo cambio de estado pasa por aquí. */
-function commit() { Store.save(); Render.all(); }
+function commit() { Store.save(); Render.all(); Notifier.sync(); }
 const GOLD_SPENT = 'No se puede deshacer: ya gastaste ese oro en la tienda.';
 
 /** Ejecuta una acción que puede dar recompensa y muestra la XP flotante y la subida de nivel. */
@@ -1765,6 +1905,19 @@ const Actions = {
   'stat-range'(id) { ui.statRange = id; Render.view(); },
   heat(id) { ui.heatSel = ui.heatSel === id ? null : id; const s = $('.heat-wrap').scrollLeft; Render.view(); $('.heat-wrap').scrollLeft = s; },
   settings() { Dialogs.settings(); },
+  reminders() { Dialogs.reminders(); },
+  async 'test-notification'() {
+    if (!await Notifier.allow()) return toast('Faltan los permisos: permite las notificaciones de Groudon en los ajustes del dispositivo.');
+    Notifier.show({ id: 'prueba', title: 'Groudon', text: CHEERS[Math.floor(Math.random() * CHEERS.length)], cheer: true });
+  },
+  'pin-widget'() { if (!Notifier.native.pinWidget()) toast('Mantén pulsada la pantalla de inicio, toca Widgets y busca Groudon.'); },
+  calendar() {
+    Dialogs.readReminders(new FormData($('#modal form'))); commit();       // usa lo que se ve en pantalla, aunque no se haya guardado
+    const { count, ics } = Engine.calendar();
+    if (!count) return toast('No hay misiones en tus plantillas para poner en el calendario.');
+    saveFile('groudon-avisos.ics', ics, 'text/calendar');
+    toast(`Archivo con ${plural(count, 'aviso', 'avisos')} creado. Ábrelo y elige «Añadir todo».`);
+  },
   'close-modal'() { Dialogs.close(); },
 
   'toggle-mission'(id, el) {
@@ -1871,13 +2024,19 @@ const Actions = {
   },
 
   export(ext) {
-    const blob = new Blob([JSON.stringify(state, null, 2)], { type: ext === 'txt' ? 'text/plain' : 'application/json' });
-    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `groudon-${todayKey()}.${ext}` });
-    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    toast(`Copia creada: ${a.download}`);
+    const name = `groudon-${todayKey()}.${ext}`;
+    saveFile(name, JSON.stringify(state, null, 2), ext === 'txt' ? 'text/plain' : 'application/json');
+    if (!Notifier.native) toast(`Copia creada: ${name}`);
   },
   import() { $('#import-file').click(); },
 };
+
+/** Guarda un archivo: con el selector del sistema en la versión de Android, como descarga en el navegador. */
+function saveFile(name, text, type) {
+  if (Notifier.native) return Notifier.native.saveFile(name, type, text);
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([text], { type })), download: name });
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
 
 async function importFile(file) {
   let next;
@@ -1901,7 +2060,7 @@ document.addEventListener('input', e => {            // borrador de notas: se gu
 $('#modal').addEventListener('close', e => { const cb = e.target.onclosed; e.target.onclosed = null; if (cb) cb(); });
 $('#import-file').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) importFile(f); });
 window.addEventListener('storage', e => {            // otra pestaña cambió los datos
-  if (e.key === CONFIG.STORAGE_KEY && e.newValue) { Dialogs.close(); state = Store.load(); Render.all(); }
+  if (e.key === CONFIG.STORAGE_KEY && e.newValue) { Dialogs.close(); state = Store.load(); Render.all(); Notifier.sync(); }
 });
 
 /* ---- Tooltips ---- */
@@ -1923,12 +2082,79 @@ function checkClock() {
   ui.shownToday = t;
   if (Engine.rolloverWeek()) Store.save();
   Render.all();
+  Notifier.sync();
 }
-setInterval(checkClock, 30000);
+setInterval(() => { checkClock(); Notifier.tick(); }, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkClock(); });
 
 /* ============================================================================
-   8. PWA Y ARRANQUE
+   8. AVISOS
+   En la versión de Android (carpeta android/) el sistema programa los avisos y dibuja
+   el widget: aquí solo se le envían los datos. En un navegador, los avisos dependen de
+   que la app siga abierta.
+   ========================================================================== */
+const Notifier = {
+  native: window.GroudonAndroid || null,
+  queue: [], allowed: null,
+
+  platform() {
+    const ua = navigator.userAgent;
+    if (Notifier.native) return 'android';
+    if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'ios';
+    return /Android/.test(ua) ? 'androidWeb' : 'web';
+  },
+  summary() {
+    const { remind, remindLead: n, motivate } = state.settings;
+    if (!remind && motivate === 'off') return 'Avisos desactivados.';
+    return remind ? `Avisos ${n ? (n === 60 ? '1 hora' : n + ' min') + ' antes' : 'a la hora exacta'}.` : 'Solo mensajes de ánimo.';
+  },
+
+  /** Pide permiso si hace falta. Debe llamarse desde un toque del usuario. */
+  async allow() {
+    if (Notifier.native) {
+      if (Notifier.native.canNotify()) return true;
+      return new Promise(res => { Notifier.allowed = res; Notifier.native.askPermission(); });      // responde window.GroudonPermission
+    }
+    if (!('Notification' in window)) return false;
+    return (Notification.permission === 'default' ? await Notification.requestPermission() : Notification.permission) === 'granted';
+  },
+
+  async show(n) {
+    if (Notifier.native) return Notifier.native.notifyNow(n.title, n.text);
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    const options = { body: n.text, tag: n.id, lang: 'es', icon: $('link[rel="apple-touch-icon"]')?.href };
+    const reg = await navigator.serviceWorker?.getRegistration().catch(() => null);
+    try { if (reg) await reg.showNotification(n.title, options); else new Notification(n.title, options); } catch (e) { console.warn('No se pudo avisar:', e.message); }
+  },
+
+  /** Recalcula los avisos y actualiza widget o icono. Se llama tras cada cambio de estado. */
+  sync() {
+    Notifier.queue = Engine.schedule();
+    const sum = Engine.summary();
+    if (Notifier.native) return Notifier.native.sync(JSON.stringify({ ...sum, reminders: Notifier.queue.map(({ id, at, title, text, cheer }) => ({ id, at, title, text, cheer: !!cheer })) }));
+    if (!navigator.setAppBadge) return;
+    const pending = state.settings.remind && sum.date === todayKey() ? sum.total - sum.done : 0;
+    (pending ? navigator.setAppBadge(pending) : navigator.clearAppBadge()).catch(() => {});
+  },
+  /** Solo en navegador: lanza los avisos cuya hora ha llegado. Tras una pausa larga no muestra los atrasados. */
+  tick(now = Date.now()) {
+    if (Notifier.native) return;
+    const due = Notifier.queue.filter(n => n.at <= now);
+    Notifier.queue = Notifier.queue.filter(n => n.at > now);
+    due.filter(n => now - n.at < 15 * 60000).forEach(Notifier.show);
+  },
+};
+window.GroudonPermission = ok => { const f = Notifier.allowed; Notifier.allowed = null; if (f) f(ok); };
+/** Botón Atrás de Android: cierra la ventana abierta o vuelve a Misiones. Devuelve false si toca salir. */
+window.GroudonBack = () => {
+  const d = $('#confirm').open ? $('#confirm') : $('#modal').open ? $('#modal') : null;
+  if (d) { d.close(); return true; }
+  if (ui.tab === 'missions') return false;
+  Actions.tab('missions'); return true;
+};
+
+/* ============================================================================
+   9. PWA Y ARRANQUE
    ========================================================================== */
 function setupPWA() {
   const png = size => {

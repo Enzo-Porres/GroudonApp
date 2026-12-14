@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:gravity="center_vertical"
+    android:background="@drawable/widget_bg"
+    android:paddingLeft="16dp" android:paddingRight="16dp" android:paddingTop="10dp" android:paddingBottom="10dp">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:id="@+id/headline" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:text="5 de 9 misiones" android:textColor="@color/text" android:textSize="16sp" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end" />
+        <TextView android:id="@+id/pct" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp"
+            android:text="55 %" android:textColor="@color/accent" android:textSize="24sp" android:textStyle="bold" android:fontFamily="sans-serif-condensed" android:maxLines="1" />
+    </LinearLayout>
+
+    <ProgressBar android:id="@+id/bar" style="@android:style/Widget.Material.ProgressBar.Horizontal"
+        android:layout_width="match_parent" android:layout_height="10dp" android:layout_marginTop="4dp"
+        android:progressDrawable="@drawable/widget_bar" android:max="100" android:progress="55" />
+
+    <TextView android:id="@+id/status" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
+        android:text="Racha de 6 días. Faltan 3 para el 80 %" android:textColor="@color/text2" android:textSize="13sp" android:maxLines="1" android:ellipsize="end" />
+    <TextView android:id="@+id/next" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp"
+        android:text="Sigue: Leer 15 páginas" android:textColor="@color/text" android:textSize="13sp" android:maxLines="1" android:ellipsize="end" />
+</LinearLayout>

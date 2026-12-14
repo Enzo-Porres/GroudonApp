@@ -37,3 +37,12 @@ self.addEventListener('fetch', e => {
     return Promise.race([network.catch(() => saved), slow]);
   })());
 });
+
+// Tocar un aviso trae la app al frente, o la abre si estaba cerrada.
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil((async () => {
+    const [open] = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    return open ? open.focus() : self.clients.openWindow(self.registration.scope);
+  })());
+});
